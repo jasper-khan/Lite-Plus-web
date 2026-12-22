@@ -86,28 +86,6 @@ export function localizeRemoteError(message?: string | null, t?: Translate): str
   return normalized;
 }
 
-export function captureRotatedRemoteGrant(payload: unknown): {
-  grant: string;
-  expiresAt: number;
-} | null {
-  const root =
-    payload && typeof payload === "object"
-      ? (payload as Record<string, unknown>)
-      : null;
-  const nested =
-    root?.data && typeof root.data === "object"
-      ? (root.data as Record<string, unknown>)
-      : null;
-  const data = nested ?? root;
-  const grant = data?.next_grant;
-  if (typeof grant !== "string" || !grant.trim()) return null;
-  const expiresAt = Date.parse(String(data?.grant_expires ?? data?.expires_at ?? ""));
-  return {
-    grant,
-    expiresAt: Number.isFinite(expiresAt) ? expiresAt : 0,
-  };
-}
-
 const remoteGrantStorageKey = "lite.remote-grant";
 
 type StoredRemoteGrant = {

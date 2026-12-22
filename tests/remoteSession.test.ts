@@ -3,36 +3,12 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
-  captureRotatedRemoteGrant,
   clearStoredRemoteGrant,
   isRemoteGrantLive,
   loadStoredRemoteGrant,
   localizeRemoteError,
   saveStoredRemoteGrant,
 } from "../src/utils/remoteSession.ts";
-
-test("rotated grant on session errors is captured without treating it as invalid", () => {
-  assert.equal(captureRotatedRemoteGrant(null), null);
-  assert.equal(captureRotatedRemoteGrant({ message: "remote grant is invalid" }), null);
-  assert.deepEqual(
-    captureRotatedRemoteGrant({
-      status: "error",
-      message: "远程事件队列已满，请稍后重试",
-      data: {
-        next_grant: "rotated-grant",
-        grant_expires: "2026-09-16T12:00:00.000Z",
-      },
-    }),
-    {
-      grant: "rotated-grant",
-      expiresAt: Date.parse("2026-09-16T12:00:00.000Z"),
-    },
-  );
-  assert.equal(
-    localizeRemoteError("远程事件队列已满，请稍后重试", (key) => key),
-    "firewall.errors.queue_full",
-  );
-});
 
 test("localizes known server and agent errors", () => {
   const cases: Array<[string | undefined, string]> = [
@@ -49,6 +25,7 @@ test("localizes known server and agent errors", () => {
     ["2FA code is required", "请输入动态口令"],
     ["remote grant is required", "请先完成身份验证"],
     ["Agent 版本过旧，请升级", "Agent 版本过旧，请升级"],
+    ["远程事件队列已满，请稍后重试", "事件队列已满，请稍后重试"],
   ];
 
   for (const [input, expected] of cases) {
@@ -65,6 +42,10 @@ test("uses the caller translator for errors", () => {
       key === "firewall.errors.grant_required" ? "请先完成身份验证" : key,
     ),
     "请先完成身份验证",
+  );
+  assert.equal(
+    localizeRemoteError("远程事件队列已满，请稍后重试", (key) => key),
+    "firewall.errors.queue_full",
   );
 });
 

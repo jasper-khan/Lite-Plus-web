@@ -1005,7 +1005,7 @@
     "auth_failed": "無法驗證管理員權限",
     "auth_help": "策略與規則會下發到這台伺服器，請驗證身分。",
     "auth_rate_limited": "驗證失敗次數過多，請稍後再試",
-    "auth_title": "確認遠端管理",
+    "auth_title": "驗證管理員身分",
     "back_to_list": "返回伺服器列表",
     "backend": {
       "firewalld": "firewalld",
@@ -1027,7 +1027,7 @@
     "default_deny_help": "開啟後，這台伺服器未放行的入站一律丟掉。本機回環和已建立的連線會留下。系統保留的管理連接埠，以及已放行的入站連接埠，會出現在下面的規則表裡。",
     "default_deny_v4": "IPv4 入站預設拒絕",
     "default_deny_v6": "IPv6 入站預設拒絕",
-    "delete_body": "刪除後會下發到該節點。已落地的過濾不會在關閉遠端管理時自動撤銷。",
+    "delete_body": "刪除後會下發到該節點生效。",
     "delete_title": "刪除這條規則？",
     "delivery_applied": "已套用到節點",
     "delivery_failed": "下發失敗",
@@ -3552,27 +3552,6 @@
       "source_rows": "來源資料列",
       "subtitle": "資料庫遷移完成並通過驗證前，一般網站和 Agent API 將暫停服務。",
       "title": "正在升級監控資料庫"
-    },
-    "xtermjs": {
-      "convert_eol": "轉換 EOL",
-      "cursor_blink": "游標閃爍",
-      "custom_css": "自訂 CSS",
-      "custom_css_description": "撰寫規則時，建議使用 .terminal-page 或 .terminal-xterm-host 作為 Prefix。",
-      "font_family": "字體族",
-      "font_size": "字號",
-      "page_description": "調整終端機的字型、配色、捲動與顯示行為。",
-      "reset_defaults": "還原為預設值",
-      "scrollback": "捲動行數",
-      "terminal_padding": "終端機內距",
-      "theme_json": "主題 JSON",
-      "theme_json_description": "此處僅編輯 terminalOptions.theme。將自動忽略未知的鍵值。",
-      "theme_json_filtered": "已篩選主題 JSON",
-      "theme_json_invalid": "主題 JSON 格式錯誤",
-      "theme_json_must_be_object": "主題 JSON 必須為 JSON 物件",
-      "title": "XtermJS",
-      "transparent_background": "透明背景",
-      "transparent_hint": "僅在容器背景也透明時啟用透明效果。",
-      "transparent_theme_hint": "主題背景仍然不透明，請改用 rgba(...) 或 hsla(...)。"
     }
   },
   "theme": {

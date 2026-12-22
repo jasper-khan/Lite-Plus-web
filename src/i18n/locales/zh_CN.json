@@ -1005,7 +1005,7 @@
     "auth_failed": "无法验证管理员权限",
     "auth_help": "策略和规则会下发到这台服务器，请验证身份。",
     "auth_rate_limited": "验证失败次数过多，请稍后再试",
-    "auth_title": "确认远程管理",
+    "auth_title": "验证管理员身份",
     "back_to_list": "返回服务器列表",
     "backend": {
       "firewalld": "firewalld",
@@ -1027,7 +1027,7 @@
     "default_deny_help": "打开后，这台服务器未放行的入站一律丢掉。本机回环和已建立的连接会留下。系统保留的管理端口，以及已放行的入站端口，会出现在下面的规则表里。",
     "default_deny_v4": "IPv4 入站默认拒绝",
     "default_deny_v6": "IPv6 入站默认拒绝",
-    "delete_body": "删除后会下发到该节点。已落地的过滤不会在关闭远程管理时自动撤销。",
+    "delete_body": "删除后会下发到该节点生效。",
     "delete_title": "删除这条规则？",
     "delivery_applied": "已应用到节点",
     "delivery_failed": "下发失败",
@@ -3552,27 +3552,6 @@
       "source_rows": "源数据行",
       "subtitle": "数据库迁移完成并通过校验前，普通站点和 Agent 接口将保持关闭。",
       "title": "正在升级监控数据库"
-    },
-    "xtermjs": {
-      "convert_eol": "转换 EOL",
-      "cursor_blink": "光标闪烁",
-      "custom_css": "自定义 CSS",
-      "custom_css_description": "编写规则时，建议使用 .terminal-page 或 .terminal-xterm-host 作为前缀。",
-      "font_family": "字体族",
-      "font_size": "字号",
-      "page_description": "调整远程终端的字体、配色、回滚与显示行为。",
-      "reset_defaults": "恢复本地默认值",
-      "scrollback": "回滚行数",
-      "terminal_padding": "终端内边距",
-      "theme_json": "主题 JSON",
-      "theme_json_description": "这里只编辑 terminalOptions.theme。保存时会过滤未知键。",
-      "theme_json_filtered": "已过滤主题 JSON",
-      "theme_json_invalid": "主题 JSON 无效",
-      "theme_json_must_be_object": "主题 JSON 必须是 JSON 对象",
-      "title": "XtermJS",
-      "transparent_background": "透明背景",
-      "transparent_hint": "仅在容器背景也透明时启用透明效果。",
-      "transparent_theme_hint": "主题背景仍然不透明，请改用 rgba(...) 或 hsla(...)。"
     }
   },
   "theme": {

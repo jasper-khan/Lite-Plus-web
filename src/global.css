@@ -3136,10 +3136,6 @@ html:has([data-testid="admin-login-toolbar"]) [data-sonner-toaster][data-y-posit
   top: calc(72px + 12px + var(--safe-area-top));
 }
 
-html.remote-terminal-open [data-sonner-toaster][data-y-position="top"] {
-  top: calc(var(--remote-header-h, 56px) + 12px + var(--safe-area-top));
-}
-
 @media (min-width: 1024px) {
   html[data-admin-shell-active="true"] [data-sonner-toaster][data-x-position="center"] {
     left: 50%;

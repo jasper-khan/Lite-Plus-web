@@ -1005,7 +1005,7 @@
     "auth_failed": "管理者権限を確認できません",
     "auth_help": "ポリシーと規則はこのサーバーへ配信されます。本人確認をしてください。",
     "auth_rate_limited": "失敗が多すぎます。しばらくしてから再試行してください",
-    "auth_title": "リモート管理の確認",
+    "auth_title": "管理者本人確認",
     "back_to_list": "サーバー一覧に戻る",
     "backend": {
       "firewalld": "firewalld",
@@ -1027,7 +1027,7 @@
     "default_deny_help": "オンにすると、このサーバーで許可していない受信はすべて破棄されます。ループバックと確立済み接続は残します。システムが保留する管理ポートと、下で許可した受信ポートは規則表に表示されます。",
     "default_deny_v4": "IPv4 受信デフォルト拒否",
     "default_deny_v6": "IPv6 受信デフォルト拒否",
-    "delete_body": "削除するとノードへ配信されます。リモート管理をオフにしても、既に適用したフィルタは自動では戻りません。",
+    "delete_body": "削除するとノードへ配信されます。",
     "delete_title": "この規則を削除しますか？",
     "delivery_applied": "ノードに適用済み",
     "delivery_failed": "配信に失敗",
@@ -3552,27 +3552,6 @@
       "source_rows": "移行元の行数",
       "subtitle": "データベース移行の検証とコミットが完了するまで、通常サイトと Agent API は停止します。",
       "title": "監視データベースをアップグレードしています"
-    },
-    "xtermjs": {
-      "convert_eol": "EOL を変換",
-      "cursor_blink": "カーソル点滅",
-      "custom_css": "カスタム CSS",
-      "custom_css_description": "ルールを書くときは .terminal-page または .terminal-xterm-host の接頭辞を推奨します。",
-      "font_family": "フォントファミリー",
-      "font_size": "フォントサイズ",
-      "page_description": "リモート端末のフォント、配色、スクロールバック、表示動作を調整します。",
-      "reset_defaults": "ローカルの既定値に戻す",
-      "scrollback": "スクロールバック",
-      "terminal_padding": "ターミナルの余白",
-      "theme_json": "テーマ JSON",
-      "theme_json_description": "ここでは terminalOptions.theme のみ編集します。未知のキーは保存時にフィルターされます。",
-      "theme_json_filtered": "フィルタ済みテーマ JSON",
-      "theme_json_invalid": "無効なテーマ JSON",
-      "theme_json_must_be_object": "テーマ JSON は JSON オブジェクトである必要があります",
-      "title": "XtermJS",
-      "transparent_background": "透明背景",
-      "transparent_hint": "コンテナ背景も透明な場合にのみ透明化を有効にしてください。",
-      "transparent_theme_hint": "テーマ背景はまだ不透明です。rgba(...) または hsla(...) を使用してください。"
     }
   },
   "theme": {
