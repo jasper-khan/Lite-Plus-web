@@ -894,10 +894,6 @@
   "cancel": "取消",
   "changeTheme": "切换外观",
   "close": "关闭",
-  "command_clipboard": {
-    "load_failed": "无法加载命令：{{message}}",
-    "title": "命令剪贴板"
-  },
   "common": {
     "action": "操作",
     "add": "添加",
@@ -2789,7 +2785,7 @@
   "settings": {
     "account_security_page_description": "管理账户资料、登录方式与站点访问规则。",
     "api": {
-      "description": "使用API密钥可以访问并操作所有资源，包括不限于远程控制、修改设置和账号密码等，请谨慎保管。留空表示取消API密钥功能。",
+      "description": "使用 API 密钥可以访问并操作受支持的管理接口，包括修改配置与管理节点等，请谨慎保管。留空表示停用 API 密钥功能。",
       "key_length_error": "API 密钥长度至少为12",
       "title": "API密钥"
     },

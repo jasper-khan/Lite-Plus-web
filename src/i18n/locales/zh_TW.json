@@ -894,10 +894,6 @@
   "cancel": "取消",
   "changeTheme": "切換主題",
   "close": "關閉",
-  "command_clipboard": {
-    "load_failed": "無法載入指令：{{message}}",
-    "title": "常用指令"
-  },
   "common": {
     "action": "動作",
     "add": "新增",
@@ -2789,7 +2785,7 @@
   "settings": {
     "account_security_page_description": "管理登入憑證、雙重驗證、工作階段與 API 存取。",
     "api": {
-      "description": "使用 API Secret 可存取與管理所有資源，包含遠端控制、變更設定及帳號密碼等，請謹慎保管。留空代表停用 API Secret 功能。",
+      "description": "使用 API Secret 可存取與操作支援的管理介面，包括變更設定與管理節點等，請謹慎保管。留空代表停用 API Secret 功能。",
       "key_length_error": "API Secret 至少需要 12 個字元",
       "title": "API Secret"
     },

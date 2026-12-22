@@ -894,10 +894,6 @@
   "cancel": "Cancel",
   "changeTheme": "Change appearance",
   "close": "Close",
-  "command_clipboard": {
-    "load_failed": "Could not load commands: {{message}}",
-    "title": "Command Clipboard"
-  },
   "common": {
     "action": "Action",
     "add": "Add",
@@ -2789,7 +2785,7 @@
   "settings": {
     "account_security_page_description": "Manage profile, sign-in methods, and site access rules.",
     "api": {
-      "description": "API keys can be used to access and operate all resources, including but not limited to remote control, modification of settings, and account passwords. Please keep them safe. Leaving this field blank will disable the API key function.",
+      "description": "API keys can access and operate supported administrative endpoints, including modifying settings and managing nodes. Keep them safe. Leaving this field blank disables the API key feature.",
       "key_length_error": "The API key must be at least 12 characters long",
       "title": "API key"
     },
