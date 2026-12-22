@@ -50,7 +50,7 @@ import {
   orderRemoteExecNodes,
 } from "@/utils/remoteExecNodes";
 import { getRegionCode } from "@/utils/regionHelper";
-import "@/components/remote/RemoteExecNodeSelector.css";
+import "./firewallNodeSelector.css";
 import {
   AppDialogContent,
   Badge,
@@ -409,7 +409,7 @@ function FirewallContent() {
     const payload = await readPayload(response);
     if (!response.ok) throw new Error(payload?.message || `HTTP ${response.status}`);
     const grant = payload?.data?.grant;
-    if (typeof grant !== "string" || !grant) throw new Error(t("terminal.session.auth_failed"));
+    if (typeof grant !== "string" || !grant) throw new Error(t("firewall.auth_failed"));
     return grant;
   };
 
@@ -1320,7 +1320,7 @@ function FirewallContent() {
             fullWidth
             sx={{ mt: 1.5 }}
             type={twoFaEnabled ? "text" : "password"}
-            label={hasGrant ? t("scheduled_exec.grant_ready") : twoFaEnabled ? t("admin.nodeTable.twoFactorCode") : t("login.password")}
+            label={hasGrant ? t("firewall.grant_ready") : twoFaEnabled ? t("admin.nodeTable.twoFactorCode") : t("login.password")}
             value={twoFaEnabled ? authOtp : authPassword}
             onChange={(event) => {
               if (twoFaEnabled) setAuthOtp(event.target.value.replace(/\D/g, "").slice(0, 6));
@@ -1460,7 +1460,7 @@ function FirewallContent() {
                 });
               }}
             >
-              {t("scheduled_exec.confirm")}
+              {t("firewall.auth_confirm")}
             </MuiButton>
           </Flex>
         </AppDialogContent>
@@ -1598,7 +1598,7 @@ function RuleDialog({
           fullWidth
           sx={{ mt: 1.5 }}
           type={twoFaEnabled ? "text" : "password"}
-          label={hasGrant ? t("scheduled_exec.grant_ready") : twoFaEnabled ? t("admin.nodeTable.twoFactorCode") : t("login.password")}
+          label={hasGrant ? t("firewall.grant_ready") : twoFaEnabled ? t("admin.nodeTable.twoFactorCode") : t("login.password")}
           value={twoFaEnabled ? otp : password}
           onChange={(event) => {
             if (twoFaEnabled) setOtp(event.target.value.replace(/\D/g, "").slice(0, 6));
@@ -1800,7 +1800,7 @@ function FirewallNodePicker({
   }, [groupFilters, query, regionFilters, pager.setPage, statusFilters]);
 
   return (
-    <AdminListShell className="remote-exec-node-selector">
+    <AdminListShell className="firewall-node-selector">
       <AdminNodeListFilters
         nodes={[...orderedNodes]}
         onlineSet={onlineSet}
@@ -1814,7 +1814,7 @@ function FirewallNodePicker({
         onRegionFiltersChange={setRegionFilters}
         groupFilters={groupFilters}
         onGroupFiltersChange={setGroupFilters}
-        searchPlaceholder={t("exec.nodeSearchPlaceholder")}
+        searchPlaceholder={t("firewall.node_search_placeholder")}
       />
       {filteredNodes.length === 0 ? (
         <Box className="km-admin-list-empty">{t("common.no_results")}</Box>
@@ -1833,7 +1833,7 @@ function FirewallNodePicker({
                   <AdminMobileListCard
                     title={<FirewallNodeIdentity node={node} online={online} />}
                     cells={[
-                      [t("terminal.ip_address"), <FirewallNodeAddresses key="net" node={node} />],
+                      [t("firewall.ip_address"), <FirewallNodeAddresses key="net" node={node} />],
                       [t("common.group"), node.group || "--"],
                       [t("admin.nodeTable.tags", "标签"), (node.tags || "").trim() ? <CustomTags tags={node.tags || ""} /> : "--"],
                     ]}
@@ -1858,12 +1858,12 @@ function FirewallNodePicker({
         </>
       ) : (
         <>
-          <div className="admin-responsive-table-wrap remote-exec-node-table-wrap overflow-x-auto overflow-y-hidden">
-            <Table container={false} className="admin-responsive-table remote-exec-node-table min-w-[880px] table-fixed text-sm">
+          <div className="admin-responsive-table-wrap firewall-node-table-wrap overflow-x-auto overflow-y-hidden">
+            <Table container={false} className="admin-responsive-table firewall-node-table min-w-[880px] table-fixed text-sm">
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[22%]">{t("admin.nodeTable.name")}</TableHead>
-                  <TableHead className="w-[26%]">{t("terminal.ip_address")}</TableHead>
+                  <TableHead className="w-[26%]">{t("firewall.ip_address")}</TableHead>
                   <TableHead className="w-[16%]">{t("common.group")}</TableHead>
                   <TableHead className="w-[22%]">{t("admin.nodeTable.tags", "标签")}</TableHead>
                   <TableHead className="w-[14%] text-center">{t("common.action")}</TableHead>
@@ -1883,7 +1883,7 @@ function FirewallNodePicker({
                       <TableCell className="admin-node-name-cell overflow-hidden" data-label={t("admin.nodeTable.name")}>
                         <FirewallNodeIdentity node={node} online={online} />
                       </TableCell>
-                      <TableCell className="overflow-hidden" data-label={t("terminal.ip_address")}>
+                      <TableCell className="overflow-hidden" data-label={t("firewall.ip_address")}>
                         <FirewallNodeAddresses node={node} />
                       </TableCell>
                       <TableCell className="min-w-0 overflow-hidden" data-label={t("common.group")}>

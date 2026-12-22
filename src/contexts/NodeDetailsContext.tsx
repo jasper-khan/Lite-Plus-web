@@ -27,9 +27,6 @@ export type NodeDetail = {
   remark: string | undefined;
   public_remark: string;
   remote_protocol?: number;
-  remote_control_enabled?: boolean;
-  mcp_full?: boolean;
-  mcp_full_version?: number;
   traffic_reset_day?: number | null;
   traffic_reset_time?: string;
   traffic_reset_timezone?: string;

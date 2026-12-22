@@ -1,0 +1,22 @@
+.firewall-node-table-wrap [data-slot="table-container"] {
+  overflow-x: auto;
+}
+
+@media (max-width: 1023px) {
+  .firewall-node-table tbody td:last-child {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.5rem;
+    padding-top: 0.2rem !important;
+    border-top: 0 !important;
+  }
+
+  .firewall-node-table tbody td:last-child::before {
+    display: block;
+    text-align: left;
+  }
+
+  .firewall-node-table tbody td:last-child > div {
+    justify-content: flex-start !important;
+  }
+}

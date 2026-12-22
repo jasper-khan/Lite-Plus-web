@@ -339,9 +339,7 @@ const NODEMGT_RPC_ERROR_RULES: Array<[RegExp, string]> = [
   [/nodemgt: invalid\b|nodemgt: conflict\b/i, "nodemgt.invalid_input"],
   [/host has no IPv6/i, "nodemgt.inbound_stack_no_v6"],
   [/host has no IPv4/i, "nodemgt.inbound_stack_no_v4"],
-  [/站点未启用远程管理/i, "nodemgt.firewall_site_off"],
   [/不支持防火墙|Agent 版本过旧/i, "nodemgt.firewall_agent_old"],
-  [/节点未启用远程控制/i, "nodemgt.firewall_remote_off"],
   [/exit status -1|firewall command timed out|firewall command interrupted|context deadline exceeded|signal: killed/i, "nodemgt.firewall_apply_timeout"],
   [/RPC Error|admin:nodemgt\./i, "nodemgt.request_failed"],
 ];

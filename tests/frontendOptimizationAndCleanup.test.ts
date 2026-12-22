@@ -420,7 +420,7 @@ test("RPC2Client executes callViaHTTP without WebSocket and skips hidden heartbe
     "./rpc2Response": rpc2ResponseMod,
   });
 
-  // 1. Disconnected client calling callViaHTTP (as /terminal does) never opens a WebSocket.
+  // 1. Disconnected client calling callViaHTTP never opens a WebSocket.
   const httpOnlyClient = new rpc2Mod.RPC2Client("/api/rpc2", { autoConnect: false });
   const latestStatus = await httpOnlyClient.callViaHTTP("common:getNodesLatestStatus");
   assert.deepEqual(latestStatus, { online: ["n1"], data: {} });

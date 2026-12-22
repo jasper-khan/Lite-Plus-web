@@ -37,13 +37,13 @@ function translate(source: Record<string, unknown>) {
 test("setting logs use the on-screen name in every language", () => {
   const message = JSON.stringify({
     k: "audit.bool_on",
-    p: { setting: "allow_mcp" },
+    p: { setting: "geo_ip_enabled" },
   });
   const expected = {
-    "zh_CN.json": "开启了「启用 MCP 代理」",
-    "en.json": "Turned on Enable MCP Proxy",
-    "ja_JP.json": "「MCP プロキシを有効にする」をオンにしました",
-    "zh_TW.json": "已啟用「啟用 MCP 服務」",
+    "zh_CN.json": "开启了「启用地理位置信息」",
+    "en.json": "Turned on Enable GeoIP",
+    "ja_JP.json": "「地理位置情報を有効にする」をオンにしました",
+    "zh_TW.json": "已啟用「顯示地理位置資訊」",
   };
   for (const [filename, sentence] of Object.entries(expected)) {
     const text = formatAuditMessage(message, translate(locale(filename)));
@@ -63,12 +63,11 @@ test("log types use the current language", () => {
     assert.equal(lookup(locale(filename), "logs.types.warn"), filename.startsWith("en") ? "Warning" : lookup(locale(filename), "logs.types.warn"));
   }
   assert.equal(lookup(locale("zh_CN.json"), "logs.types.warn"), "警告");
-  assert.equal(lookup(locale("zh_TW.json"), "logs.types.terminal"), "終端機");
   assert.equal(lookup(locale("ja_JP.json"), "logs.types.login"), "ログイン");
 });
 
 test("older plain log lines stay unchanged", () => {
-  const message = "update settings: allow_mcp";
+  const message = "update settings: geo_ip_enabled";
   assert.equal(
     formatAuditMessage(message, translate(locale("zh_CN.json"))),
     message,
@@ -276,23 +275,4 @@ test("node management delete and status logs use the current language", () => {
       filename,
     );
   }
-});
-
-test("command clipboard logs show the command name", () => {
-  const message = JSON.stringify({
-    k: "audit.clipboard_delete",
-    p: { name: "test·" },
-  });
-  assert.equal(
-    formatAuditMessage(message, translate(locale("zh_CN.json"))),
-    "删除了命令剪贴板「test·」",
-  );
-  const older = JSON.stringify({
-    k: "audit.clipboard_update",
-    p: { id: "3" },
-  });
-  assert.equal(
-    formatAuditMessage(older, translate(locale("zh_CN.json"))),
-    "修改了命令剪贴板「#3」",
-  );
 });

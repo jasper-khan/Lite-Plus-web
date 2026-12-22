@@ -2780,7 +2780,7 @@ export default function PlusAdminPage() {
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload?.message || `HTTP ${response.status}`);
     const grant = payload?.data?.grant;
-    if (typeof grant !== "string" || !grant) throw new Error(t("terminal.session.auth_failed"));
+    if (typeof grant !== "string" || !grant) throw new Error(t("firewall.auth_failed"));
     return grant;
   };
   const takeFirewallResult = (raw: any) => {
@@ -6246,7 +6246,7 @@ export default function PlusAdminPage() {
               disabled={twoFaEnabled ? !authOtp.trim() : !authPassword.trim()}
               onClick={() => void confirmFirewallAuth(false)}
             >
-              {t("scheduled_exec.confirm")}
+              {t("firewall.auth_confirm")}
             </Button>
           </Flex>
         </AppDialogContent>

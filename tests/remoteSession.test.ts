@@ -5,12 +5,10 @@ import test from "node:test";
 import {
   captureRotatedRemoteGrant,
   clearStoredRemoteGrant,
-  createRemoteSessionLease,
   isRemoteGrantLive,
   loadStoredRemoteGrant,
   localizeRemoteError,
   saveStoredRemoteGrant,
-  setRemoteTerminalInputEnabled,
 } from "../src/utils/remoteSession.ts";
 
 test("rotated grant on session errors is captured without treating it as invalid", () => {
@@ -19,7 +17,7 @@ test("rotated grant on session errors is captured without treating it as invalid
   assert.deepEqual(
     captureRotatedRemoteGrant({
       status: "error",
-      message: "远程会话数量已满，请关闭不用的终端后重试",
+      message: "远程事件队列已满，请稍后重试",
       data: {
         next_grant: "rotated-grant",
         grant_expires: "2026-09-16T12:00:00.000Z",
@@ -31,51 +29,26 @@ test("rotated grant on session errors is captured without treating it as invalid
     },
   );
   assert.equal(
-    localizeRemoteError("远程会话数量已满，请关闭不用的终端后重试", (key) => key),
-    "terminal.session.errors.too_many_sessions",
+    localizeRemoteError("远程事件队列已满，请稍后重试", (key) => key),
+    "firewall.errors.queue_full",
   );
 });
 
-test("releases each of three consecutive remote sessions exactly once", () => {
-  const released: string[] = [];
-  for (const id of ["session-1", "session-2", "session-3"]) {
-    const lease = createRemoteSessionLease(id, (sessionID) => released.push(sessionID));
-    lease.release();
-    lease.release();
-  }
-  assert.deepEqual(released, ["session-1", "session-2", "session-3"]);
-});
-
-test("keeps independent terminal page leases isolated", () => {
-  const released: string[] = [];
-  const leases = Array.from({ length: 32 }, (_, index) =>
-    createRemoteSessionLease(`page-${index}`, (sessionID) => released.push(sessionID)),
-  );
-
-  leases[7].release();
-  leases[7].release();
-  assert.deepEqual(released, ["page-7"]);
-
-  leases.forEach((lease) => lease.release());
-  assert.equal(released.length, 32);
-  assert.equal(new Set(released).size, 32);
-});
-
-test("localizes known server and agent remote errors", () => {
+test("localizes known server and agent errors", () => {
   const cases: Array<[string | undefined, string]> = [
-    [undefined, "远程连接失败"],
-    ["Remote control is disabled on this agent", "此 Agent 已关闭远程控制"],
-    ["Remote session authorization failed", "远程会话验证失败，请重新连接"],
+    [undefined, "连接失败"],
     ["Client is offline", "客户端当前离线"],
-    ["Remote session not found", "远程会话不存在或已失效"],
-    ["Failed to create secure remote session", "无法创建安全的远程会话"],
-    ["client is being deleted", "客户端正在删除，暂时无法建立远程连接"],
+    ["Administrator session is required", "需要管理员登录"],
+    ["API keys cannot authorize this action", "需要管理员登录"],
+    ["client is being deleted", "客户端正在删除，暂时无法操作"],
     ["administrator password is incorrect", "管理员密码不正确"],
     ["administrator password is required", "请输入管理员密码"],
-    ["No clients connected", "所选节点均未连接"],
-    ["Command cannot be empty", "命令不能为空"],
-    ["Command is too long", "命令过长"],
-    ["clients is required", "请选择至少一个节点"],
+    ["SSO accounts must re-authenticate before performing this action", "SSO 账户需要重新验证后才能继续操作"],
+    ["too many failed authorization attempts", "验证失败次数过多，请稍后再试"],
+    ["Invalid 2FA code", "动态口令无效，请重新输入"],
+    ["2FA code is required", "请输入动态口令"],
+    ["remote grant is required", "请先完成身份验证"],
+    ["Agent 版本过旧，请升级", "Agent 版本过旧，请升级"],
   ];
 
   for (const [input, expected] of cases) {
@@ -83,15 +56,15 @@ test("localizes known server and agent remote errors", () => {
   }
 });
 
-test("uses the caller translator for remote errors", () => {
+test("uses the caller translator for errors", () => {
   const t = (key: string) =>
-    key === "terminal.session.errors.client_offline" ? "offline-en" : key;
+    key === "firewall.errors.client_offline" ? "offline-en" : key;
   assert.equal(localizeRemoteError("Client is offline", t), "offline-en");
   assert.equal(
-    localizeRemoteError("No clients connected", (key) =>
-      key === "exec.errors.noClientsConnected" ? "所选节点均未连接" : key,
+    localizeRemoteError("remote grant has expired", (key) =>
+      key === "firewall.errors.grant_required" ? "请先完成身份验证" : key,
     ),
-    "所选节点均未连接",
+    "请先完成身份验证",
   );
 });
 
@@ -108,15 +81,6 @@ test("strips terminal control sequences from remote error text", () => {
     localizeRemoteError("\u001b]52;c;QUFBQQ==\u0007hidden"),
     "hidden",
   );
-});
-
-test("remote terminal stdin toggle handles null safely", () => {
-  const terminal = { options: { disableStdin: false } };
-  setRemoteTerminalInputEnabled(terminal, false);
-  assert.equal(terminal.options.disableStdin, true);
-  setRemoteTerminalInputEnabled(terminal, true);
-  assert.equal(terminal.options.disableStdin, false);
-  setRemoteTerminalInputEnabled(null, true);
 });
 
 test("login-scoped grant stays in memory and never writes web storage", () => {

@@ -85,65 +85,6 @@ test("login API errors are translated in every locale", () => {
   }
 });
 
-test("exec canned results are translated in every locale", () => {
-  const keys = [
-    "client_offline",
-    "delivery_failed",
-    "delivery_timeout",
-    "execution_unknown",
-    "remote_closed",
-    "remote_unavailable",
-    "timeout",
-  ];
-  for (const filename of ["zh_CN.json", "en.json", "ja_JP.json", "zh_TW.json"]) {
-    const contents = JSON.parse(
-      readFileSync(
-        path.join(repositoryRoot, "src", "i18n", "locales", filename),
-        "utf8",
-      ),
-    ) as { exec?: { output?: Record<string, string>; errors?: Record<string, string> } };
-    for (const key of keys) {
-      const value = contents.exec?.output?.[key]?.trim() ?? "";
-      assert.notEqual(value, "", `${filename} exec.output.${key} is missing`);
-    }
-    assert.notEqual(
-      contents.exec?.output?.remote_unavailable,
-      "remote control unavailable",
-    );
-    assert.notEqual(
-      contents.exec?.errors?.noClientsConnected?.trim() ?? "",
-      "",
-      `${filename} exec.errors.noClientsConnected is missing`,
-    );
-    assert.notEqual(
-      contents.exec?.errors?.noClientsConnected,
-      "No clients connected",
-    );
-  }
-});
-
-test("empty remote addresses use the same placeholder in every locale", () => {
-  const expected = {
-    "zh_CN.json": "--",
-    "en.json": "--",
-    "ja_JP.json": "--",
-    "zh_TW.json": "暫未回報",
-  };
-  for (const [filename, placeholder] of Object.entries(expected)) {
-    const contents = JSON.parse(
-      readFileSync(
-        path.join(repositoryRoot, "src", "i18n", "locales", filename),
-        "utf8",
-      ),
-    ) as { terminal?: { address_unreported?: string } };
-    assert.equal(
-      contents.terminal?.address_unreported,
-      placeholder,
-      `${filename} terminal.address_unreported should match empty tags`,
-    );
-  }
-});
-
 test("i18n sync workflow has no candidate branch job", () => {
   const workflow = readFileSync(
     path.join(repositoryRoot, ".github", "workflows", "i18n-sync.yml"),

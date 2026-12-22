@@ -311,9 +311,7 @@ test("admin RPC errors map to nodemgt i18n keys instead of raw English", () => {
     ["admin:nodemgt.inbound.list: RPC Error -32603: timeout", "", "nodemgt.request_failed"],
     ["RPC Error -32602: host has no IPv6", "inbound", "nodemgt.inbound_stack_no_v6"],
     ["RPC Error -32602: host has no IPv4", "inbound", "nodemgt.inbound_stack_no_v4"],
-    ["RPC Error -32603: 站点未启用远程管理", "inbound", "nodemgt.firewall_site_off"],
     ["RPC Error -32603: 当前 Agent 不支持防火墙，请升级", "inbound", "nodemgt.firewall_agent_old"],
-    ["RPC Error -32603: 节点未启用远程控制", "inbound", "nodemgt.firewall_remote_off"],
     ["RPC Error -32603: exit status -1", "inbound", "nodemgt.firewall_apply_timeout"],
     ["firewall command timed out", "inbound", "nodemgt.firewall_apply_timeout"],
   ];

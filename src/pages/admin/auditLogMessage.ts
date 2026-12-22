@@ -1,7 +1,5 @@
 const SETTING_LABEL: Record<string, string> = {
   admin_default_page_size: "settings.general.admin_default_page_size",
-  allow_mcp: "settings.general.allow_mcp",
-  allow_remote_management: "settings.general.allow_remote_management",
   api_key: "account.api_key_label",
   auto_order_new_clients_by_region: "settings.general.auto_order_new_clients",
   cloudflare_tunnel_token: "settings.reverse_proxy.cloudflare_token",
@@ -22,9 +20,6 @@ const SETTING_LABEL: Record<string, string> = {
   https_private_key_path: "settings.reverse_proxy.private_key_path",
   https_redirect_http: "settings.reverse_proxy.redirect_http",
   login_notification: "admin.notification.login",
-  mcp_default_duration_minutes: "mcp.default_duration",
-  mcp_max_concurrency: "mcp.max_concurrency",
-  mcp_max_duration_minutes: "mcp.max_duration",
   metric_db_dsn: "settings.metrics.dsn_title",
   metric_max_idle_conns: "settings.metrics.max_idle_conns_title",
   metric_max_open_conns: "settings.metrics.max_open_conns_title",
@@ -49,15 +44,6 @@ const SETTING_LABEL: Record<string, string> = {
   traffic_report_time: "notification.traffic_report.report_time",
   ws_allowed_origins: "settings.site.ws_allowed_origins",
   ws_origin_check_enabled: "settings.site.ws_origin_check_enabled",
-};
-
-const FILE_OP: Record<string, string> = {
-  "file.copy": "audit.op.file_copy",
-  "file.create": "audit.op.file_create",
-  "file.delete": "audit.op.file_delete",
-  "file.mkdir": "audit.op.file_mkdir",
-  "file.rename": "audit.op.file_rename",
-  "file.upload.start": "audit.op.file_upload",
 };
 
 const GEO_PROVIDER: Record<string, string> = {
@@ -112,17 +98,6 @@ export function formatAuditMessage(
   if (labelKey) params.setting = t(labelKey);
   if (params.from) params.from = displayValue(settingKey, params.from, t);
   if (params.to) params.to = displayValue(settingKey, params.to, t);
-  const opKey = FILE_OP[params.operation ?? ""];
-  if (opKey) params.operation = t(opKey);
-  if (
-    (parsed.k === "audit.clipboard_create" ||
-      parsed.k === "audit.clipboard_update" ||
-      parsed.k === "audit.clipboard_delete") &&
-    !params.name &&
-    params.id
-  ) {
-    params.name = "#" + params.id;
-  }
   if (parsed.k === "audit.nodemgt_node_upsert") {
     const rawStack = DIAL_STACK.has(params.stack)
       ? params.stack

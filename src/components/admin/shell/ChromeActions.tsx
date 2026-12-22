@@ -184,7 +184,7 @@ export function AppearanceSegment() {
   const resolved = useSystemTheme(appearance);
 
   return (
-    <div className="remote-theme-segment" role="group" aria-label={t("terminal.session.appearance")}>
+    <div className="remote-theme-segment" role="group" aria-label={t("theme.appearance")}>
       <button
         type="button"
         className={resolved === "light" ? "is-active" : undefined}
@@ -236,7 +236,7 @@ export function ThemeMenu({
           aria-label={t("changeTheme", "切换外观")}
           onClick={openMenu}
         >
-          {t("terminal.session.appearance")}
+          {t("theme.appearance")}
         </button>
       ) : (
         <ChromeIconButton
