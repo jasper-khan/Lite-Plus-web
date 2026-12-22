@@ -12,8 +12,6 @@ export default function DocumentTitle() {
   const { publicInfo } = usePublicInfo();
 
   useEffect(() => {
-    if (pathname === "/terminal") return;
-
     document.title =
       pathname === "/admin" || pathname.startsWith("/admin/")
         ? ADMIN_TITLE

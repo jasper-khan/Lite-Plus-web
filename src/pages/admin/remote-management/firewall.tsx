@@ -32,7 +32,6 @@ import AdminPageTitle from "@/components/admin/AdminPageTitle";
 import { AdminSheetTabs, AdminTabLabel } from "@/components/admin/AdminSheetTabs";
 import { SettingCard, SettingCardLabel } from "@/components/admin/SettingCard";
 import { ADMIN_LIST_ACTION_SX, ADMIN_LIST_OUTLINE_SX } from "@/components/admin/adminListLayout";
-import { RequireAllowRemoteManagement } from "@/components/admin/RemoteManagementGate";
 import { AdminMobileCardStack, AdminMobileListCard } from "@/components/admin/AdminMobileListCard";
 import Loading from "@/components/loading";
 import SettingsPageSkeleton from "@/components/admin/SettingsPageSkeleton";
@@ -279,11 +278,9 @@ function protocolsOf(protocol: FirewallProtocol): Array<"tcp" | "udp"> {
 }
 
 const FirewallPage = () => (
-  <RequireAllowRemoteManagement>
-    <AdminNodeLiveDataProvider>
-      <FirewallContent />
-    </AdminNodeLiveDataProvider>
-  </RequireAllowRemoteManagement>
+  <AdminNodeLiveDataProvider>
+    <FirewallContent />
+  </AdminNodeLiveDataProvider>
 );
 
 export default FirewallPage;
@@ -970,11 +967,6 @@ function FirewallContent() {
       {view?.unavailable === "agent_old" ? (
         <Callout.Root color="orange" role="alert">
           <Callout.Text>{t("firewall.agent_old")}</Callout.Text>
-        </Callout.Root>
-      ) : null}
-      {view?.unavailable === "remote_off" ? (
-        <Callout.Root color="orange" role="alert">
-          <Callout.Text>{t("firewall.remote_off")}</Callout.Text>
         </Callout.Root>
       ) : null}
       {view?.snapshot?.can_install_nftables || view?.snapshot?.backend === "none" ? (

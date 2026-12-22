@@ -61,7 +61,7 @@ test("keeps the admin navigation in the intended groups", () => {
       "/admin/notification/center",
       "/admin/monitoring",
       "/admin/nodemgt",
-      "/admin/remote-management",
+      "/admin/remote-management/firewall",
       "/admin/notifications",
       "/admin/appearance",
       "/admin/settings",
@@ -122,27 +122,15 @@ test("keeps the admin navigation in the intended groups", () => {
     ],
   );
 
-  const remoteManagement = menuConfig.menu.find(
-    (item) => item.path === "/admin/remote-management",
-  );
-  assert.deepEqual(
-    remoteManagement?.children?.map((item) => item.path),
-    [
-      "/admin/exec",
-      "/admin/remote-management/schedules",
-      "/admin/remote-management/firewall",
-      "/admin/remote-management/mcp",
-      "/admin/settings/xtermjs",
-    ],
-  );
   assert.equal(
-    remoteManagement?.children?.some((item) => item.path === "/admin/terminal"),
+    menuConfig.menu.some((item) => item.path === "/admin/remote-management"),
     false,
   );
-  assert.equal(
-    remoteManagement?.children?.find((item) => item.path === "/admin/remote-management/firewall")?.icon,
-    "Firewall",
+  const firewallItem = menuConfig.menu.find(
+    (item) => item.path === "/admin/remote-management/firewall",
   );
+  assert.equal(firewallItem?.icon, "Firewall");
+  assert.equal(firewallItem?.children, undefined);
 
   assert.deepEqual(
     menuConfig.footer.map((item) => item.path),
@@ -314,7 +302,7 @@ test("system UI routes do not embed the legacy public dashboard", () => {
   assert.doesNotMatch(routesSource, /path:\s*["']\/["']/);
   assert.match(routesSource, /path:\s*["']\/admin["']/);
   assert.match(routesSource, /path:\s*["']\/install["']/);
-  assert.match(routesSource, /path:\s*["']\/terminal["']/);
+  assert.doesNotMatch(routesSource, /path:\s*["']\/terminal["']/);
   assert.doesNotMatch(routesSource, /pages\/admin\/terminal/);
   assert.match(routesSource, /path:\s*["']\/manage\/\*["']/);
 });

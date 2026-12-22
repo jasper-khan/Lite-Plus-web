@@ -106,8 +106,7 @@ const App = () => {
 	const { pathname } = useLocation();
 	const currentPath = pathname.replace(/\/$/, "");
 	const isAdminRoute = currentPath === "/admin" || currentPath.startsWith("/admin/");
-	const isRemoteRoute = currentPath === "/terminal" || currentPath.startsWith("/terminal/");
-	const usePlainThemeRoot = isAdminRoute || isRemoteRoute;
+	const usePlainThemeRoot = isAdminRoute;
 	const isUpgradeRoute = currentPath === "/admin/update/storage-v4";
 	const isRestrictedGuideRoute =
 		isUpgradeRoute ||

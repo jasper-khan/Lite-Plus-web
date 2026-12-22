@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { mergeLatestStatus } from "../src/utils/liveData.ts";
 
@@ -23,23 +22,4 @@ test("maps RPC2 latest status into terminal live data", () => {
   assert.equal(result.data.data["node-a"].cpu.usage, 12.5);
   assert.equal(result.data.data["node-a"].network.totalUp, 300);
   assert.equal(result.data.data["node-a"].network.totalDown, 400);
-});
-
-test("terminal workspace no longer opens the legacy clients websocket", () => {
-  const source = readFileSync("src/pages/terminal/index.tsx", "utf8");
-  assert.doesNotMatch(source, /new WebSocket\([^\n]*\/api\/clients/);
-  assert.match(source, /common:getNodesLatestStatus/);
-});
-
-test("terminal waits for login before using RPC2", () => {
-  const source = readFileSync("src/pages/terminal/index.tsx", "utf8");
-  const outer = source.slice(
-    source.indexOf("export default function TerminalWorkspace"),
-    source.indexOf("function TerminalWorkspaceInner"),
-  );
-  const inner = source.slice(source.indexOf("function TerminalWorkspaceInner"));
-  assert.match(outer, /resolveAdminAuthView/);
-  assert.doesNotMatch(outer, /useRPC2Call/);
-  assert.match(inner, /useRPC2Call/);
-  assert.match(inner, /authorization === "checking"/);
 });

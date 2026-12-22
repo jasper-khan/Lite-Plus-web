@@ -355,16 +355,13 @@ export function nodemgtRpcErrorKey(raw: string, kind = "") {
   return "";
 }
 
-export type InboundFirewallUnavailable = "site_remote_off" | "agent_old" | "remote_off" | "no_node" | "";
+export type InboundFirewallUnavailable = "agent_old" | "no_node" | "";
 
 export function inboundFirewallUnavailable(
-  node?: { uuid?: string; remote_protocol?: number; remote_control_enabled?: boolean; firewall?: boolean; firewall_version?: number } | null,
-  siteRemoteOn = false,
+  node?: { uuid?: string; remote_protocol?: number; firewall?: boolean; firewall_version?: number } | null,
 ): InboundFirewallUnavailable {
-  if (!siteRemoteOn) return "site_remote_off";
   if (!node?.uuid) return "no_node";
   if (Number(node.remote_protocol || 0) !== 2) return "agent_old";
-  if (!node.remote_control_enabled) return "remote_off";
   if (!node.firewall || Number(node.firewall_version || 0) < 1) return "agent_old";
   return "";
 }

@@ -1,4 +1,4 @@
-const PRIVATE_PREFIXES = ["/admin", "/terminal", "/install", "/manage"];
+const PRIVATE_PREFIXES = ["/admin", "/install", "/manage"];
 const REFRESH_FLAG = "lite-sw-scope-cleared";
 
 export function isPrivateApplicationPath(pathname: string): boolean {
@@ -24,8 +24,6 @@ export function serviceWorkerScopeCoversPrivileged(
     path === "/" ||
     path === "/admin" ||
     path.startsWith("/admin/") ||
-    path === "/terminal" ||
-    path.startsWith("/terminal/") ||
     path === "/api" ||
     path.startsWith("/api/")
   );

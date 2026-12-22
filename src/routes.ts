@@ -80,10 +80,7 @@ const adminRoutePreloaders: Record<string, () => Promise<unknown>> = {
   "/admin/ping": loadAdminPing,
   "/admin/return-route": loadAdminReturnRoute,
   "/admin/logs": () => import("./pages/admin/log"),
-  "/admin/exec": () => import("./pages/admin/exec"),
-  "/admin/remote-management/schedules": () => import("./pages/admin/remote-management/schedules"),
   "/admin/remote-management/firewall": () => import("./pages/admin/remote-management/firewall"),
-  "/admin/remote-management/mcp": () => import("./pages/admin/remote-management/mcp"),
   "/admin/theme_managed": () => import("./pages/admin/theme_managed.tsx"),
   "/admin/theme_raw": () => import("./pages/admin/theme_raw.tsx"),
   "/admin/market/themes": () => import("./pages/admin/market/themes"),
@@ -93,7 +90,6 @@ const adminRoutePreloaders: Record<string, () => Promise<unknown>> = {
   "/admin/settings/theme": () => import("./pages/admin/settings/theme"),
   "/admin/settings/notification": () => import("./pages/admin/settings/notification"),
   "/admin/settings/general": () => import("./pages/admin/settings/general"),
-  "/admin/settings/xtermjs": () => import("./pages/admin/settings/xtermjs"),
   "/admin/settings/reverse-proxy": () => import("./pages/admin/settings/reverse-proxy"),
   "/admin/settings/metrics": () => import("./pages/admin/settings/metrics"),
   "/admin/settings/account-security": () => import("./pages/admin/settings/account-security"),
@@ -141,11 +137,6 @@ export const preloadAdminRoute = async (
         .catch(() => undefined);
       void import("./lib/cloudflared")
         .then((mod) => mod.prefetchCloudflaredStatus())
-        .catch(() => undefined);
-    }
-    if (pathname === "/admin/settings/xtermjs") {
-      void import("./hooks/useXtermjsSettings")
-        .then((mod) => mod.prefetchXtermjsSettings())
         .catch(() => undefined);
     }
     if (pathname === "/admin/market/themes") {
@@ -360,19 +351,6 @@ export const routes: RouteObject[] = [
             ),
           },
           {
-            path: "xtermjs",
-            element: React.createElement(
-              lazy(() => import("./pages/admin/settings/xtermjs"))
-            ),
-          },
-          {
-            path: "mcp",
-            element: React.createElement(Navigate, {
-              replace: true,
-              to: "/admin/remote-management/mcp",
-            }),
-          },
-          {
             path: "reverse-proxy",
             element: React.createElement(
               lazy(() => import("./pages/admin/settings/reverse-proxy"))
@@ -446,25 +424,9 @@ export const routes: RouteObject[] = [
         element: React.createElement(lazy(() => import("./pages/admin/log"))),
       },
       {
-        path: "exec",
-        element: React.createElement(lazy(() => import("./pages/admin/exec"))),
-      },
-      {
-        path: "remote-management/schedules/:scheduleId?",
-        element: React.createElement(
-          lazy(() => import("./pages/admin/remote-management/schedules")),
-        ),
-      },
-      {
         path: "remote-management/firewall",
         element: React.createElement(
           lazy(() => import("./pages/admin/remote-management/firewall")),
-        ),
-      },
-      {
-        path: "remote-management/mcp",
-        element: React.createElement(
-          lazy(() => import("./pages/admin/remote-management/mcp")),
         ),
       }
     ],
@@ -482,10 +444,6 @@ export const routes: RouteObject[] = [
       replace: true,
       to: "/admin",
     }),
-  },
-  {
-    path: "/terminal",
-    element: React.createElement(lazy(() => import("./pages/terminal"))),
   },
   {
     path: "/manage/*",

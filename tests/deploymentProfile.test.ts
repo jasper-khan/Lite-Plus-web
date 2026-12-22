@@ -37,7 +37,6 @@ test("deployment UI separates live dispatch from reinstall-only settings", () =>
   assert.match(source, /reinstallRequired/);
   assert.match(source, /onlineCollectionSettings/);
   for (const persistedOnly of [
-    "enable_remote_control",
     "disable_auto_update",
     "ignore_unsafe_cert",
     "get_ip_addr_from_nic",
@@ -134,13 +133,10 @@ test("deployment actions keep stable button content while a request is pending",
   assert.doesNotMatch(source, /savingProfile/);
 });
 
-test("install commands always emit an explicit remote-control flag", () => {
+test("install commands do not emit remote-control flags", () => {
   assert.match(source, /const token = installToken \|\| ""/);
   assert.match(source, /let args = \["-e", host, "-t", token\]/);
-  const falseFlagCount = [...source.matchAll(/args\.push\("--enable-remote-control=false"\)/g)].length;
-  const trueFlagCount = [...source.matchAll(/args\.push\("--enable-remote-control"\)/g)].length;
-  assert.equal(falseFlagCount, 1);
-  assert.equal(trueFlagCount, 1);
+  assert.doesNotMatch(source, /--enable-remote-control/);
 });
 
 test("install commands do not emit a separate MCP flag", () => {

@@ -29,11 +29,9 @@ const returnRouteSource = readFileSync("src/pages/admin/returnRoute.tsx", "utf8"
 const sessionsSource = readFileSync("src/pages/admin/sessions.tsx", "utf8");
 const metricsSource = readFileSync("src/pages/admin/settings/metrics.tsx", "utf8");
 const logSource = readFileSync("src/pages/admin/log.tsx", "utf8");
-const execSource = readFileSync("src/pages/admin/exec.tsx", "utf8");
 const marketSource = readFileSync("src/pages/admin/market/themes.tsx", "utf8");
 const settingCardSource = readFileSync("src/components/admin/SettingCard.tsx", "utf8");
 const mobileCardSource = readFileSync("src/components/admin/AdminMobileListCard.tsx", "utf8");
-const remoteExecSource = readFileSync("src/components/remote/RemoteExecNodeSelector.tsx", "utf8");
 
 test("node list reorder inserts above or below the hovered row", () => {
   assert.equal(nodeListInsertAfter(10, 0, 20), false);
@@ -130,7 +128,6 @@ test("all admin information lists share configurable pagination", () => {
     sessionsSource,
     metricsSource,
     logSource,
-    execSource,
     marketSource,
   ]) {
     assert.match(source, /AdminPagination/);
@@ -183,7 +180,6 @@ test("server details open an overview billing metrics page", () => {
   assert.match(detailSource, /admin\.nodeDetail\.config/);
   assert.match(detailSource, /NodeUsageStats/);
   assert.match(detailSource, /用量统计/);
-  assert.match(detailSource, /terminal\.title/);
   assert.doesNotMatch(detailSource, /服务器管理/);
   assert.match(detailSource, /km-admin-detail-card/);
   assert.doesNotMatch(detailSource, /traffic-calibration/);
@@ -351,7 +347,6 @@ test("mobile lists reuse the server-list card instead of CSS table cards", () =>
     loadSource,
     pingLossSource,
     returnRouteSource,
-    remoteExecSource,
   ]) {
     assert.match(source, /AdminMobileListCard/);
     assert.match(source, /AdminMobileCardStack/);
@@ -448,12 +443,6 @@ test("admin tables clip group, remark, and tag overflow instead of wrapping", ()
   assert.match(pageSource, /admin-cell-clip-row/);
   assert.doesNotMatch(pageSource, /whitespace-normal break-words/);
   assert.doesNotMatch(pageSource, /flex flex-wrap items-center gap-1/);
-  const execSelectorSource = readFileSync(
-    "src/components/remote/RemoteExecNodeSelector.tsx",
-    "utf8",
-  );
-  assert.match(execSelectorSource, /admin-cell-clip/);
-  assert.doesNotMatch(execSelectorSource, /whitespace-normal break-words/);
 });
 
 test("load notifications keep server names on one line", () => {

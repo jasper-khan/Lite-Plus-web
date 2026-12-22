@@ -19,8 +19,6 @@ export interface SettingsResponse {
   reduce_motion: boolean;
   cors_origin_check_enabled: boolean;
   auto_order_new_clients_by_region: boolean;
-  allow_remote_management: boolean;
-  allow_mcp: boolean;
   github_proxy: string;
   geo_ip_enabled: boolean;
   geo_ip_provider: string;
@@ -39,8 +37,6 @@ const createDefaultSettings = (): SettingsResponse => ({
   reduce_motion: false,
   cors_origin_check_enabled: true,
   auto_order_new_clients_by_region: false,
-  allow_remote_management: false,
-  allow_mcp: false,
   github_proxy: "",
   geo_ip_enabled: false,
   geo_ip_provider: "",

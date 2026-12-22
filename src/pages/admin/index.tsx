@@ -69,7 +69,6 @@ import {
   Plus,
   Save,
   Send,
-  Terminal,
   Trash2Icon,
   XCircle,
 } from "@/components/admin/muiIcons";
@@ -151,8 +150,6 @@ import {
   toExpiryLocalDateTime,
 } from "@/lib/expiryDateTime";
 import { currencyForDisplay, currencyForStorage } from "@/lib/currency";
-import { openRemoteTerminal } from "@/utils/remoteLaunch";
-import { useRemoteManagementGate } from "@/components/admin/RemoteManagementGate";
 import { SelectOrInput } from "@/components/ui/select-or-input";
 import AdminPageTitle from "@/components/admin/AdminPageTitle";
 import ExpiryDateField from "@/components/admin/ExpiryDateField";
@@ -1455,23 +1452,12 @@ function formatSignedTraffic(value: number): string {
 
 const ActionButtons = ({ node, settings }: { node: NodeDetail, settings: any }) => {
   const { t } = useTranslation();
-  const { ensureEnabled } = useRemoteManagementGate();
   const [dialog, setDialog] = React.useState<"install" | "edit" | "billing" | "traffic" | "token" | "delete" | null>(null);
   const closeDialog = () => setDialog(null);
   return (
     <div className="flex h-10 items-center justify-start gap-1 admin-node-actions max-md:w-full">
       <IconButton variant="ghost" title={t("admin.nodeTable.installCommand")} onClick={() => setDialog("install")}>
         <Download size="18" />
-      </IconButton>
-      <IconButton
-        title={t("terminal.title")}
-        variant="ghost"
-        onClick={() => {
-          if (!ensureEnabled()) return;
-          if (!openRemoteTerminal(node.uuid)) toast.error("浏览器阻止了远程管理窗口");
-        }}
-      >
-        <Terminal size="18" />
       </IconButton>
       <IconButton variant="ghost" title={t("admin.nodeEdit.editInfo", "编辑信息")} onClick={() => setDialog("edit")}>
         <Pencil size="18" />
@@ -2090,7 +2076,6 @@ function RotateTokenButton({ node, initiallyOpen = false, onClose }: { node: Nod
 }
 
 type InstallOptions = {
-  enableRemoteControl: boolean;
   disableAutoUpdate: boolean;
   ignoreUnsafeCert: boolean;
   memoryIncludeCache: boolean;
@@ -2110,7 +2095,6 @@ type InstallOptions = {
 
 type DeploymentProfilePayload = {
   platform: Platform;
-  enable_remote_control: boolean;
   disable_auto_update: boolean;
   ignore_unsafe_cert: boolean;
   get_ip_addr_from_nic: boolean;
@@ -2170,7 +2154,6 @@ function GenerateCommandButton({ node, settings, initiallyOpen = false, onClose 
   const [selectedPlatform, setSelectedPlatform] =
     React.useState<Platform>("linux");
   const [installOptions, setInstallOptions] = React.useState<InstallOptions>({
-    enableRemoteControl: false,
     disableAutoUpdate: false,
     ignoreUnsafeCert: false,
     memoryIncludeCache: false,
@@ -2321,7 +2304,6 @@ function GenerateCommandButton({ node, settings, initiallyOpen = false, onClose 
       .then(({ profile, saved, delivery_state }) => {
         setSelectedPlatform(profile.platform || "linux");
         setInstallOptions({
-          enableRemoteControl: profile.enable_remote_control,
           disableAutoUpdate: profile.disable_auto_update,
           ignoreUnsafeCert: profile.ignore_unsafe_cert,
           memoryIncludeCache: profile.memory_include_cache,
@@ -2412,7 +2394,6 @@ function GenerateCommandButton({ node, settings, initiallyOpen = false, onClose 
 
   const deploymentProfile = (): DeploymentProfilePayload => ({
     platform: selectedPlatform,
-    enable_remote_control: installOptions.enableRemoteControl,
     disable_auto_update: installOptions.disableAutoUpdate,
     ignore_unsafe_cert: installOptions.ignoreUnsafeCert,
     get_ip_addr_from_nic: installOptions.getIpAddrFromNic,
@@ -2448,11 +2429,6 @@ function GenerateCommandButton({ node, settings, initiallyOpen = false, onClose 
     const token = installToken || "";
     let args = ["-e", host, "-t", token];
     // 根据安装选项生成参数
-    if (installOptions.enableRemoteControl) {
-      args.push("--enable-remote-control");
-    } else {
-      args.push("--enable-remote-control=false");
-    }
     if (installOptions.disableAutoUpdate) {
       args.push("--disable-auto-update");
     }
@@ -2815,29 +2791,6 @@ function GenerateCommandButton({ node, settings, initiallyOpen = false, onClose 
               </Text>
             </Flex>
             <div className="admin-install-options-grid grid grid-cols-2 gap-2">
-              <Flex gap="2" align="center">
-                <Checkbox
-                  checked={installOptions.enableRemoteControl}
-                  onCheckedChange={(checked) => {
-                    setInstallOptions((prev) => ({
-                      ...prev,
-                      enableRemoteControl: Boolean(checked),
-                    }));
-                  }}
-                />
-                <label
-                  className="text-sm font-normal"
-                  title={t("admin.nodeTable.enableRemoteControlHint")}
-                  onClick={() => {
-                    setInstallOptions((prev) => ({
-                      ...prev,
-                      enableRemoteControl: !prev.enableRemoteControl,
-                    }));
-                  }}
-                >
-                  {t("admin.nodeTable.enableRemoteControl")}
-                </label>
-              </Flex>
               <Flex gap="2" align="center">
                 <Checkbox
                   checked={installOptions.disableAutoUpdate}

@@ -81,7 +81,6 @@ import { useAccount } from "@/contexts/AccountContext";
 import { useNodeDetails } from "@/contexts/NodeDetailsContext";
 import { useRPC2Call } from "@/contexts/RPC2Context";
 import { useVisibleInterval } from "@/hooks/useVisibleInterval";
-import { useSettings } from "@/lib/api";
 import { writeClipboardText } from "@/utils/clipboard";
 import { createRandomId } from "@/utils/randomId";
 import {
@@ -2623,7 +2622,6 @@ export default function PlusAdminPage() {
   const navigate = useNavigate();
   const { nodeDetail } = useNodeDetails();
   const { account } = useAccount();
-  const { settings: siteSettings } = useSettings();
   const tab = PATH_TAB[location.pathname] || "overview";
   const tabRef = useRef(tab);
   tabRef.current = tab;
@@ -2700,7 +2698,6 @@ export default function PlusAdminPage() {
   const fwToggleRef = useRef<{ row: any; enabled: boolean } | null>(null);
   const fwDeleteIdRef = useRef("");
 
-  const siteRemoteOn = siteSettings?.allow_remote_management === true;
   const nodes = nodeDetail || [];
   const nodeByUuid = useMemo(
     () => new Map(nodes.map((node) => [node.uuid, node])),
@@ -2791,9 +2788,7 @@ export default function PlusAdminPage() {
     return stripFirewallGrantFields(raw || {});
   };
   const firewallUnavailableLabel = (reason: ReturnType<typeof inboundFirewallUnavailable>) => {
-    if (reason === "site_remote_off") return t("nodemgt.firewall_site_off");
     if (reason === "agent_old") return t("nodemgt.firewall_agent_old");
-    if (reason === "remote_off") return t("nodemgt.firewall_remote_off");
     if (reason === "no_node") return t("nodemgt.firewall_allow_need_node");
     return "";
   };
@@ -2801,7 +2796,7 @@ export default function PlusAdminPage() {
     (uuid: string) => nodeByUuid.get(uuid),
     [nodeByUuid],
   );
-  const inboundFirewallReason = (uuid: string) => inboundFirewallUnavailable(inboundNodeOf(uuid), siteRemoteOn);
+  const inboundFirewallReason = (uuid: string) => inboundFirewallUnavailable(inboundNodeOf(uuid));
 
   const applySnapshot = useCallback((snap: NodemgtSnapshot) => {
     setInbounds(snap.inbounds);

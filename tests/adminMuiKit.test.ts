@@ -66,9 +66,8 @@ test("error screens use MUI Alert and keep icon text aligned", () => {
   assert.doesNotMatch(main, /from "@radix-ui\/themes"/);
   assert.match(main, /import RadixThemeRoot from "\.\/theme\/RadixThemeRoot"/);
   assert.match(main, /<ErrorBoundary>\s*<RadixThemeRoot/);
-  assert.match(main, /isRemoteRoute/);
   assert.match(main, /plain=\{usePlainThemeRoot\}/);
-  assert.match(main, /isAdminRoute \|\| isRemoteRoute/);
+  assert.match(main, /usePlainThemeRoot = isAdminRoute/);
   assert.match(theme, /MuiAlert:[\s\S]*alignItems: "flex-start"/);
   assert.match(theme, /MuiAlertTitle:[\s\S]*marginTop: 0/);
 });
@@ -122,9 +121,8 @@ test("node detail overview keeps flag assets, spec icons, and HK preview values"
     /borderRadius: "8px",\s*bgcolor: LITE_BLUE_SOFT/,
   );
   assert.match(detailSource, /LITE_BLUE_SOFT_STRONG/);
-  assert.match(detailSource, /km-admin-terminal-button/);
+  assert.doesNotMatch(detailSource, /km-admin-terminal-button/);
   assert.doesNotMatch(detailSource, /bgcolor: "text\.primary"/);
-  assert.match(detailSource, /html\.dark &": \{\s*bgcolor: "rgba\(7, 141, 238, 0\.22\)"/);
   assert.match(detailSource, /displayOrEmpty\(node\.cpu_cores/);
   assert.match(detailSource, /displayOrEmpty\(node\.ipv4\)/);
   assert.doesNotMatch(detailSource, /PREVIEW\.cores/);

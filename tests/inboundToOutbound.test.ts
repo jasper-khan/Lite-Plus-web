@@ -414,12 +414,10 @@ test("inbound firewall grant is required only when rules would change", () => {
   assert.equal(inboundNeedsFirewallGrant({ firewall_allow: "true" }, { firewall_linked: true }, false), false);
 });
 
-test("inbound firewall availability follows site remote and agent capability", () => {
-  assert.equal(inboundFirewallUnavailable({ uuid: "n1", remote_protocol: 2, remote_control_enabled: true, firewall: true, firewall_version: 1 }, false), "site_remote_off");
-  assert.equal(inboundFirewallUnavailable(null, true), "no_node");
-  assert.equal(inboundFirewallUnavailable({ uuid: "n1", remote_protocol: 1, remote_control_enabled: true }, true), "agent_old");
-  assert.equal(inboundFirewallUnavailable({ uuid: "n1", remote_protocol: 2, remote_control_enabled: false, firewall: true, firewall_version: 1 }, true), "remote_off");
-  assert.equal(inboundFirewallUnavailable({ uuid: "n1", remote_protocol: 2, remote_control_enabled: true, firewall: false }, true), "agent_old");
-  assert.equal(inboundFirewallUnavailable({ uuid: "n1", remote_protocol: 2, remote_control_enabled: true, firewall: true, firewall_version: 1 }, true), "");
+test("inbound firewall availability follows agent capability", () => {
+  assert.equal(inboundFirewallUnavailable(null), "no_node");
+  assert.equal(inboundFirewallUnavailable({ uuid: "n1", remote_protocol: 1 }), "agent_old");
+  assert.equal(inboundFirewallUnavailable({ uuid: "n1", remote_protocol: 2, firewall: false }), "agent_old");
+  assert.equal(inboundFirewallUnavailable({ uuid: "n1", remote_protocol: 2, firewall: true, firewall_version: 1 }), "");
   assert.deepEqual(stripFirewallGrantFields({ id: "in-1", next_grant: "x", expires_at: "t" }), { id: "in-1" });
 });

@@ -8,21 +8,21 @@ import {
   serviceWorkerScopeCoversPrivileged,
 } from "../src/utils/preparePrivateApplication.ts";
 
-test("private application paths include admin, terminal, install, and manage", () => {
+test("private application paths include admin, install, and manage", () => {
   assert.equal(isPrivateApplicationPath("/admin"), true);
-  assert.equal(isPrivateApplicationPath("/admin/exec"), true);
-  assert.equal(isPrivateApplicationPath("/terminal"), true);
+  assert.equal(isPrivateApplicationPath("/admin/servers"), true);
+  assert.equal(isPrivateApplicationPath("/terminal"), false);
   assert.equal(isPrivateApplicationPath("/install"), true);
   assert.equal(isPrivateApplicationPath("/manage"), true);
   assert.equal(isPrivateApplicationPath("/"), false);
   assert.equal(isPrivateApplicationPath("/assets/app.js"), false);
 });
 
-test("privileged service worker scopes cover admin, terminal, api, and site root", () => {
+test("privileged service worker scopes cover admin, api, and site root", () => {
   const origin = "https://monitor.example";
   assert.equal(serviceWorkerScopeCoversPrivileged(`${origin}/`, origin), true);
   assert.equal(serviceWorkerScopeCoversPrivileged(`${origin}/admin/`, origin), true);
-  assert.equal(serviceWorkerScopeCoversPrivileged(`${origin}/terminal`, origin), true);
+  assert.equal(serviceWorkerScopeCoversPrivileged(`${origin}/terminal`, origin), false);
   assert.equal(serviceWorkerScopeCoversPrivileged(`${origin}/api/`, origin), true);
   assert.equal(serviceWorkerScopeCoversPrivileged(`${origin}/themes/`, origin), false);
 });
