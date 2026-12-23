@@ -14,7 +14,17 @@ test("service port choices deduplicate address families and retain protocol dist
 });
 
 test("missing collections normalize without losing persisted settings", () => {
-  assert.deepEqual(normalizeProtectionConfig(), { revision: 0, enabled: false, runtime_enabled: false, sources: [], policies: [], whitelist: [] });
+  assert.deepEqual(normalizeProtectionConfig(), {
+    revision: 0,
+    enabled: false,
+    runtime_enabled: false,
+    sources: [],
+    policies: [],
+    whitelist: [],
+    intel: { enabled: false, source_url: "", commit_url: "", sync_interval_hours: 6 },
+    ipv6_prefix_64: false,
+    backoff: { enabled: false, multiplier: 2, max_duration_sec: 86400, window_hours: 24 },
+  });
   assert.equal(normalizeProtectionConfig({ revision: 7, enabled: true, runtime_enabled: true }).revision, 7);
 });
 

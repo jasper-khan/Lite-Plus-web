@@ -111,4 +111,7 @@ test("protection section covers upgrade, policies, logs, bans and groups", () =>
   assert.match(section, /applyLogSourceFormat/);
   assert.match(section, /rememberedSshSource/);
   assert.match(page, /sshPort=\{sshPort\}/);
+  assert.match(section, /IntelPanel/);
+  assert.match(section, /\/intel\/sync/);
+  assert.match(section, /intel_tab/);
 });

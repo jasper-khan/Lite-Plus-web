@@ -61,6 +61,32 @@ export type ProtectionPolicy = {
   source_id?: string;
 };
 
+export type ProtectionIntelConfig = {
+  enabled: boolean;
+  source_url?: string;
+  commit_url?: string;
+  sync_interval_hours?: number;
+};
+
+export type ProtectionIntelStatus = {
+  enabled: boolean;
+  active: boolean;
+  ipv4_count: number;
+  ipv6_count: number;
+  last_sync_at?: string;
+  last_attempt_at?: string;
+  source_commit?: string;
+  sha256?: string;
+  last_error?: string;
+};
+
+export type ProtectionBackoffConfig = {
+  enabled: boolean;
+  multiplier?: number;
+  max_duration_sec?: number;
+  window_hours?: number;
+};
+
 export type ProtectionConfig = {
   revision: number;
   enabled: boolean;
@@ -68,6 +94,9 @@ export type ProtectionConfig = {
   whitelist?: string[];
   sources?: ProtectionLogSource[];
   policies?: ProtectionPolicy[];
+  intel?: ProtectionIntelConfig;
+  ipv6_prefix_64?: boolean;
+  backoff?: ProtectionBackoffConfig;
 };
 
 export type ProtectionBan = {
@@ -161,6 +190,8 @@ export type ProtectionView = {
     prefix?: string;
   }>;
   scope_note?: string;
+  intel?: ProtectionIntelStatus | null;
+  sync_error?: string;
   next_grant?: string;
   expires_at?: string;
 };

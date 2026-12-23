@@ -29,6 +29,7 @@ import { defaultSshSource, duplicateSshSource, normalizeProtectionConfig, protec
 import EnvironmentDialog from "./EnvironmentDialog";
 import ActivityPanel from "./ActivityPanel";
 import GroupsPanel from "./GroupsPanel";
+import IntelPanel from "./IntelPanel";
 import WhitelistPanel from "./WhitelistPanel";
 import ProtectionEmptyState from "./ProtectionEmptyState";
 import ProtectionHint from "./ProtectionHint";
@@ -180,6 +181,7 @@ export default function ServiceProtectionSection({ uuid, active, readOnly, busy,
         { value: "sources", label: text("sources"), count: sources.length },
         { value: "groups", label: text("groups"), count: groups.length },
         { value: "whitelist", label: text("whitelist_tab"), count: config.whitelist.length },
+        { value: "intel", label: text("intel_tab"), count: view.intel?.ipv4_count || undefined },
       ].map((item) => <Tab key={item.value} value={item.value} label={<Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, whiteSpace: "nowrap", color: "inherit" }}>{item.label}{item.count !== undefined ? <Box component="span" sx={{ fontWeight: 400, opacity: 0.72, fontVariantNumeric: "tabular-nums" }}>{item.count}</Box> : null}</Box>} />)}
     </Tabs></AdminSheetTabs>
     {tab === "services" ? <>
@@ -203,7 +205,15 @@ export default function ServiceProtectionSection({ uuid, active, readOnly, busy,
       <GroupsPanel groups={groups} uuid={uuid} ready={ready} disabled={locked}
         onCreate={() => { setGroupName(""); setGroupCreateOpen(true); }}
         onMembership={(group, join) => void runGranted((grant) => saveProtectionGroup(uuid, grant, pageID, { id: group.id, name: group.name, enabled: group.enabled, members: join ? [...new Set([...(group.members ?? []).map((member) => member.uuid), uuid])] : (group.members ?? []).map((member) => member.uuid).filter((id) => id !== uuid) }))}
-        onDelete={(group) => setRemoving({ kind: "group", id: group.id })} /> :
+        onDelete={(group) => setRemoving({ kind: "group", id: group.id })} /> : tab === "intel" ?
+      <IntelPanel config={config} intelStatus={view.intel} ready={ready} disabled={locked} busy={busy}
+        onSave={(patch) => saveConfig({ ...config, ...patch })}
+        onSync={() => void runGranted(async (grant) => {
+          const data = await postProtection(uuid, "/intel/sync", "POST", { grant, page_id: pageID });
+          if (data.sync_error) toast.error(localizeRemoteError(data.sync_error, t));
+          else toast.success(text("intel_synced"));
+          return data;
+        })} /> :
       <WhitelistPanel addresses={config.whitelist} disabled={locked} busy={busy}
         onSave={(whitelist, done) => saveConfig({ ...config, whitelist }, done)} />}
     <Dialog.Root mobileSheet open={active && groupCreateOpen} onOpenChange={(open: boolean) => { if (!open && !busy) setGroupCreateOpen(false); }}>

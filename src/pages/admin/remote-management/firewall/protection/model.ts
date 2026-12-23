@@ -1,4 +1,4 @@
-import type { ProtectionBan, ProtectionConfig, ProtectionLogSource, ProtectionPolicy, ProtectionView } from "./types.ts";
+import type { ProtectionBackoffConfig, ProtectionBan, ProtectionConfig, ProtectionIntelConfig, ProtectionLogSource, ProtectionPolicy, ProtectionView } from "./types.ts";
 
 export type ServicePort = { name: string; protocol: string; port: string };
 
@@ -12,9 +12,38 @@ export function servicePorts(rules: Array<{ enabled: boolean; action: string; pr
   }).map((rule) => ({ name: rule.comment || `${rule.protocol.toUpperCase()} ${rule.port}`, protocol: rule.protocol, port: rule.port }));
 }
 
-export function normalizeProtectionConfig(config?: ProtectionConfig): ProtectionConfig & { sources: ProtectionLogSource[]; policies: ProtectionPolicy[]; whitelist: string[] } {
-  return { revision: 0, enabled: false, runtime_enabled: false, ...config,
-    sources: config?.sources ?? [], policies: config?.policies ?? [], whitelist: config?.whitelist ?? [] };
+export function normalizeProtectionConfig(config?: ProtectionConfig): ProtectionConfig & {
+  sources: ProtectionLogSource[];
+  policies: ProtectionPolicy[];
+  whitelist: string[];
+  intel: ProtectionIntelConfig;
+  ipv6_prefix_64: boolean;
+  backoff: ProtectionBackoffConfig;
+} {
+  return {
+    revision: 0,
+    enabled: false,
+    runtime_enabled: false,
+    ...config,
+    sources: config?.sources ?? [],
+    policies: config?.policies ?? [],
+    whitelist: config?.whitelist ?? [],
+    intel: {
+      enabled: false,
+      source_url: "",
+      commit_url: "",
+      sync_interval_hours: 6,
+      ...config?.intel,
+    },
+    ipv6_prefix_64: Boolean(config?.ipv6_prefix_64),
+    backoff: {
+      enabled: false,
+      multiplier: 2,
+      max_duration_sec: 86400,
+      window_hours: 24,
+      ...config?.backoff,
+    },
+  };
 }
 
 export function preparePolicy(policy: ProtectionPolicy, network: boolean, logs: boolean, paths: string, sources: ProtectionLogSource[]): ProtectionPolicy {
