@@ -7,6 +7,7 @@ import {
   engineInstalled,
   hostCoveredByRoot,
   matchingCertOptions,
+  siteProtectionState,
   siteRuntimeStatus,
   validateReverseProxyDomain,
   validateReverseProxyPort,
@@ -24,6 +25,10 @@ const rpSection = readFileSync(
 );
 const envDialog = readFileSync(
   path.resolve(dir, "../src/pages/admin/remote-management/firewall/reverse-proxy/EnvironmentDialog.tsx"),
+  "utf8",
+);
+const protectionSection = readFileSync(
+  path.resolve(dir, "../src/pages/admin/remote-management/firewall/protection/index.tsx"),
   "utf8",
 );
 
@@ -85,4 +90,36 @@ test("reverse proxy model validates domain, upstream, port and cert matching", (
     ).status,
     "active",
   );
+});
+
+test("reverse proxy refresh forces a network read and edits keep the node switch", () => {
+  // 08: manual refresh must bypass the view cache.
+  assert.match(rpSection, /onClick=\{\(\) => void load\(true\)\}/);
+  // 08: saving a site edit must not implicitly enable the node switch.
+  assert.doesNotMatch(rpSection, /enabled: true, engine: selectedEngine, sites: nextSites/);
+  assert.match(rpSection, /saveConfig\(\{ \.\.\.config, engine: selectedEngine, sites: nextSites \}/);
+  // 08: save feedback distinguishes failed / unsupported delivery.
+  assert.match(rpSection, /saved_failed/);
+  assert.match(rpSection, /saved_unsupported/);
+  // 06: both tabs refetch when they become visible.
+  assert.match(rpSection, /activatedRef/);
+  assert.match(protectionSection, /activatedRef/);
+});
+
+test("site protection state distinguishes off, pending runtime, observe and active", () => {
+  const site = (over: Record<string, unknown>) => ({
+    id: "s1", enabled: true, domain: "app.example.com", upstream: "127.0.0.1:80",
+    listen_port: 443, redirect_http: true, deploy_mode: "direct", cert_mode: "reuse", protect: true, ...over,
+  });
+  const view = (protection?: { runtime_enabled?: boolean }) => ({
+    uuid: "u", name: "n",
+    config: { revision: 1, enabled: true, engine: "caddy", sites: [] },
+    protection,
+  });
+  assert.equal(siteProtectionState(view({ runtime_enabled: true }), site({})), "active");
+  assert.equal(siteProtectionState(view({ runtime_enabled: true }), site({ deploy_mode: "proxy" })), "observe");
+  assert.equal(siteProtectionState(view({ runtime_enabled: false }), site({})), "pending_runtime");
+  assert.equal(siteProtectionState(view(), site({})), "pending_runtime");
+  assert.equal(siteProtectionState(view({ runtime_enabled: true }), site({ protect: false })), "off");
+  assert.equal(siteProtectionState(null, site({})), "pending_runtime");
 });

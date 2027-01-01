@@ -89,6 +89,12 @@ export default function ServiceProtectionSection({ uuid, active, readOnly, busy,
     finally { if (!controller.signal.aborted) setLoading(false); }
   }, [uuid]);
   useEffect(() => { void load(Boolean(getProtectionViewSnapshot(uuid))); return () => request.current?.abort(); }, [load]);
+  // 06: refetch when the tab becomes visible so cross-tab changes show up.
+  const activatedRef = useRef(false);
+  useEffect(() => {
+    if (active && !activatedRef.current) void load(true);
+    activatedRef.current = active;
+  }, [active, load]);
   useEffect(() => {
     if (!active || !view?.upgrade?.id || !["precheck", "install", "enable", "verify"].includes(view.upgrade.phase ?? "")) return;
     const check = () => { if (document.visibilityState === "visible" && !busy) void load(true); };

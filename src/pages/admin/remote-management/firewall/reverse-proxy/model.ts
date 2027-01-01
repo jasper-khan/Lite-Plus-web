@@ -137,6 +137,15 @@ export function siteRuntimeStatus(view: ReverseProxyView | null | undefined, sit
   return { id: site.id, domain: site.domain, status: "waiting_cert" };
 }
 
+export type ReverseProxyProtectionState = "off" | "pending_runtime" | "observe" | "active";
+
+export function siteProtectionState(view: ReverseProxyView | null | undefined, site: ReverseProxySite): ReverseProxyProtectionState {
+  if (!site.protect) return "off";
+  if (!view?.protection?.runtime_enabled) return "pending_runtime";
+  if (site.deploy_mode === "proxy") return "observe";
+  return "active";
+}
+
 export function formatShortDate(raw?: string | null): string {
   if (!raw) return "—";
   const date = new Date(raw);

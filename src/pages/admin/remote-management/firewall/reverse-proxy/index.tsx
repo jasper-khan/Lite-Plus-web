@@ -31,6 +31,7 @@ import {
 } from "./api";
 import EnvironmentDialog from "./EnvironmentDialog";
 import {
+  siteProtectionState,
   engineInstalled,
   formatShortDate,
   normalizeReverseProxyConfig,
@@ -134,6 +135,13 @@ export default function ReverseProxySection({
     return () => request.current?.abort();
   }, [load, uuid]);
 
+  // 06: refetch when the tab becomes visible so cross-tab changes show up.
+  const activatedRef = useRef(false);
+  useEffect(() => {
+    if (active && !activatedRef.current) void load(true);
+    activatedRef.current = active;
+  }, [active, load]);
+
   const hasWaiting = Boolean(
     view?.delivery_status === "sent" ||
     view?.delivery_status === "queued" ||
@@ -209,7 +217,14 @@ export default function ReverseProxySection({
         ...next,
         engine: next.engine || selectedEngine,
       });
-      toast.success(text(data.delivery_status === "applied" ? "saved" : "saved_pending"));
+      const status = data.delivery_status ?? "";
+      if (status === "failed") {
+        toast.error(text("saved_failed", { error: data.delivery_error || "" }));
+      } else if (status === "unsupported") {
+        toast.error(text("saved_unsupported"));
+      } else {
+        toast.success(text(status === "applied" ? "saved" : "saved_pending"));
+      }
       return data;
     }, done);
   };
@@ -263,6 +278,34 @@ export default function ReverseProxySection({
     return `${mode}${st.cert_not_after ? ` · ${formatShortDate(st.cert_not_after)}` : ""}`;
   };
 
+  const protectionLabel = (site: ReverseProxySite) => {
+    const state = siteProtectionState(view, site);
+    return text(
+      state === "off" ? "unprotected" :
+      state === "active" ? "protected" :
+      state === "observe" ? "protected_observe" : "protected_pending_runtime",
+    );
+  };
+
+  const protectionCell = (site: ReverseProxySite) => {
+    const state = siteProtectionState(view, site);
+    if (state === "off") {
+      return <Typography variant="caption" color="text.secondary">{text("unprotected")}</Typography>;
+    }
+    if (state === "active") {
+      return <MuiButton size="small" onClick={onOpenProtection}>{text("protected")}</MuiButton>;
+    }
+    return (
+      <Chip
+        size="small"
+        color={state === "observe" ? "default" : "warning"}
+        label={protectionLabel(site)}
+        title={state === "observe" ? text("proxy_observe_hint") : undefined}
+        onClick={onOpenProtection}
+      />
+    );
+  };
+
   const siteSwitch = (site: ReverseProxySite) => (
     <MuiSwitch
       checked={site.enabled}
@@ -290,7 +333,7 @@ export default function ReverseProxySection({
       <Callout.Root color="red" role="alert">
         <Stack spacing={1}>
           <Callout.Text>{localizeRemoteError(loadError, t)}</Callout.Text>
-          <MuiButton onClick={() => void load()}>{t("firewall.refresh")}</MuiButton>
+          <MuiButton onClick={() => void load(true)}>{t("firewall.refresh")}</MuiButton>
         </Stack>
       </Callout.Root>
     );
@@ -301,7 +344,7 @@ export default function ReverseProxySection({
       {loadError ? (
         <Callout.Root color="red" role="alert">
           <Callout.Text>{localizeRemoteError(loadError, t)}</Callout.Text>
-          <MuiButton onClick={() => void load()}>{t("firewall.refresh")}</MuiButton>
+          <MuiButton onClick={() => void load(true)}>{t("firewall.refresh")}</MuiButton>
         </Callout.Root>
       ) : null}
       {agentOld ? <Callout.Root color="orange" role="alert"><Callout.Text>{text("need_agent")}</Callout.Text></Callout.Root> : null}
@@ -369,7 +412,7 @@ export default function ReverseProxySection({
             <MuiButton variant="contained" startIcon={<Plus size={16} />} disabled={locked} sx={ADMIN_LIST_ACTION_SX} onClick={() => void handleOpenCreate()}>
               {text("create_site")}
             </MuiButton>
-            <MuiButton variant="outlined" startIcon={<RefreshCw size={16} />} disabled={busy || loading} sx={ADMIN_LIST_OUTLINE_SX} onClick={() => void load()}>
+            <MuiButton variant="outlined" startIcon={<RefreshCw size={16} />} disabled={busy || loading} sx={ADMIN_LIST_OUTLINE_SX} onClick={() => void load(true)}>
               {t("firewall.refresh")}
             </MuiButton>
           </Stack>
@@ -391,7 +434,7 @@ export default function ReverseProxySection({
                   [text("upstream"), site.upstream],
                   [text("deploy_mode"), text(site.deploy_mode === "proxy" ? "deploy_proxy" : "deploy_direct")],
                   [text("cert"), certLabel(site)],
-                  [text("protection"), site.protect ? text("protected") : text("unprotected")],
+                  [text("protection"), protectionLabel(site)],
                   [text("run_status"), statusChip(site)],
                 ]}
                 actions={siteActions(site)}
@@ -423,11 +466,7 @@ export default function ReverseProxySection({
                   <TableCell>{site.upstream}</TableCell>
                   <TableCell>{certLabel(site)}</TableCell>
                   <TableCell>
-                    {site.protect ? (
-                      <MuiButton size="small" onClick={onOpenProtection}>{text("protected")}</MuiButton>
-                    ) : (
-                      <Typography variant="caption" color="text.secondary">{text("unprotected")}</Typography>
-                    )}
+                    {protectionCell(site)}
                   </TableCell>
                   <TableCell>{statusChip(site)}</TableCell>
                   <TableCell>{siteActions(site)}</TableCell>
@@ -478,7 +517,7 @@ export default function ReverseProxySection({
             const nextSites = editor.isNew
               ? [...config.sites, nextSite]
               : config.sites.map((s) => (s.id === editor.site.id ? nextSite : s));
-            saveConfig({ ...config, enabled: true, engine: selectedEngine, sites: nextSites }, () => setEditor(null));
+            saveConfig({ ...config, engine: selectedEngine, sites: nextSites }, () => setEditor(null));
           }}
         />
       ) : null}
