@@ -211,6 +211,7 @@ export default function ServiceProtectionSection({ uuid, active, readOnly, busy,
         onSync={() => void runGranted(async (grant) => {
           const data = await postProtection(uuid, "/intel/sync", "POST", { grant, page_id: pageID });
           if (data.sync_error) toast.error(localizeRemoteError(data.sync_error, t));
+          else if (data.sync_pending) toast.message(text("intel_sync_pending"));
           else toast.success(text("intel_synced"));
           return data;
         })} /> :

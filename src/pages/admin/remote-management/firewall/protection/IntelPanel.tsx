@@ -42,7 +42,8 @@ const metricGrid = {
   width: "100%",
 } as const;
 
-const DEFAULT_ABUSEIPDB_HINT = "https://raw.githubusercontent.com/borestad/blocklist-abuseipdb/{commit}/abuseipdb-s100-14d.ipv4";
+const CUSTOM_FEED_PLACEHOLDER = "https://example.com/blocklist.txt";
+const COMMIT_URL_PLACEHOLDER = "https://api.github.com/repos/owner/repo/commits?path=list.txt&per_page=1";
 
 export default function IntelPanel({ config, intelStatus, ready, disabled, busy, onSave, onSync }: Props) {
   const { t } = useTranslation();
@@ -50,6 +51,7 @@ export default function IntelPanel({ config, intelStatus, ready, disabled, busy,
 
   const [intelEnabled, setIntelEnabled] = useState(config.intel.enabled);
   const [sourceURL, setSourceURL] = useState(config.intel.source_url ?? "");
+  const [commitURL, setCommitURL] = useState(config.intel.commit_url ?? "");
   const [intervalHours, setIntervalHours] = useState(String(config.intel.sync_interval_hours || 6));
 
   const [prefix64, setPrefix64] = useState(config.ipv6_prefix_64);
@@ -61,8 +63,9 @@ export default function IntelPanel({ config, intelStatus, ready, disabled, busy,
   useEffect(() => {
     setIntelEnabled(config.intel.enabled);
     setSourceURL(config.intel.source_url ?? "");
+    setCommitURL(config.intel.commit_url ?? "");
     setIntervalHours(String(config.intel.sync_interval_hours || 6));
-  }, [config.intel.enabled, config.intel.source_url, config.intel.sync_interval_hours]);
+  }, [config.intel.enabled, config.intel.source_url, config.intel.commit_url, config.intel.sync_interval_hours]);
 
   useEffect(() => {
     setPrefix64(config.ipv6_prefix_64);
@@ -74,6 +77,10 @@ export default function IntelPanel({ config, intelStatus, ready, disabled, busy,
 
   const parsedInterval = Number(intervalHours);
   const intelIntervalValid = Number.isInteger(parsedInterval) && parsedInterval >= 1 && parsedInterval <= 168;
+  const trimmedSource = sourceURL.trim();
+  const needsCommitURL = trimmedSource.includes("{commit}");
+  const showCommitURL = needsCommitURL || commitURL.trim() !== "";
+  const commitURLValid = !needsCommitURL || commitURL.trim() !== "";
   const parsedMult = Number(multiplier);
   const parsedMax = Number(maxDurationSec);
   const parsedWin = Number(windowHours);
@@ -149,7 +156,7 @@ export default function IntelPanel({ config, intelStatus, ready, disabled, busy,
             label={text("intel_source_url")}
             value={sourceURL}
             disabled={disabled}
-            placeholder={DEFAULT_ABUSEIPDB_HINT}
+            placeholder={CUSTOM_FEED_PLACEHOLDER}
             helperText={text("intel_source_help")}
             onChange={(event) => setSourceURL(event.target.value)}
           />
@@ -166,16 +173,28 @@ export default function IntelPanel({ config, intelStatus, ready, disabled, busy,
           />
         </Box>
 
+        {showCommitURL ? <TextField
+          size="small"
+          fullWidth
+          label={text("intel_commit_url")}
+          value={commitURL}
+          disabled={disabled}
+          error={!commitURLValid}
+          placeholder={COMMIT_URL_PLACEHOLDER}
+          helperText={text("intel_commit_help")}
+          onChange={(event) => setCommitURL(event.target.value)}
+        /> : null}
+
         <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end" }}>
           <Button
             variant="contained"
-            disabled={disabled || !intelIntervalValid}
+            disabled={disabled || !intelIntervalValid || !commitURLValid}
             sx={ADMIN_LIST_ACTION_SX}
             onClick={() => onSave({
               intel: {
                 enabled: intelEnabled,
-                source_url: sourceURL.trim(),
-                commit_url: sourceURL.trim() === (config.intel.source_url ?? "") ? (config.intel.commit_url ?? "") : "",
+                source_url: trimmedSource,
+                commit_url: needsCommitURL ? commitURL.trim() : "",
                 sync_interval_hours: parsedInterval,
               },
             })}

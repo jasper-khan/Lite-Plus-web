@@ -192,6 +192,7 @@ export type ProtectionView = {
   scope_note?: string;
   intel?: ProtectionIntelStatus | null;
   sync_error?: string;
+  sync_pending?: boolean;
   next_grant?: string;
   expires_at?: string;
 };
