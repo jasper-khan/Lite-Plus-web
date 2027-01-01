@@ -226,6 +226,8 @@ test("firewall rule source accepts a multi-entry IP whitelist", () => {
   assert.match(source, /\(stack === "v4"\) !== Boolean\(v4\)/);
   assert.match(source, /const MAX_RULE_SOURCES = 16/);
   assert.match(source, /sourceEntries\.some\(\(entry\) => !validSourceEntry\(entry, stack\)\)/);
+  assert.match(source, /sourceBlank = form\.source\.trim\(\) !== "" && sourceEntries\.length === 0/);
+  assert.match(source, /\.map\(sourceEntryKey\)\.sort\(\)/);
   assert.match(source, /sourceEntries\.length > MAX_RULE_SOURCES/);
   assert.match(source, /if \(sourceInvalid \|\| sourcesTooMany\)/);
   assert.match(source, /firewall\.source_invalid/);

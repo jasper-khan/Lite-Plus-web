@@ -211,7 +211,7 @@ function sourceEntryKey(entry: string) {
 }
 
 function firewallSourceKey(source?: string) {
-  const entries = splitSourceEntries(String(source || "")).map(sourceEntryKey);
+  const entries = splitSourceEntries(String(source || "")).map(sourceEntryKey).sort();
   if (!entries.length || entries.some((entry) => !entry)) return "";
   return entries.join(",");
 }
@@ -1521,7 +1521,8 @@ function RuleDialog({
   const [otp, setOtp] = useState("");
   const [saving, setSaving] = useState(false);
   const sourceEntries = splitSourceEntries(form.source);
-  const sourceInvalid = sourceEntries.some((entry) => !validSourceEntry(entry, stack));
+  const sourceBlank = form.source.trim() !== "" && sourceEntries.length === 0;
+  const sourceInvalid = sourceBlank || sourceEntries.some((entry) => !validSourceEntry(entry, stack));
   const sourcesTooMany = sourceEntries.length > MAX_RULE_SOURCES;
   useEffect(() => {
     if (!open) return;
