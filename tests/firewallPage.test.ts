@@ -218,3 +218,16 @@ test("firewall import drops inbound and host keys", () => {
   const save = source.slice(end, source.indexOf("});", end) + 3);
   assert.doesNotMatch(save, /ssh_port:/);
 });
+
+test("firewall rule source accepts a multi-entry IP whitelist", () => {
+  assert.match(source, /function splitSourceEntries/);
+  assert.match(source, /splitSourceEntries\(String\(source \|\| ""\)\)/);
+  assert.match(source, /function validSourceEntry/);
+  assert.match(source, /\(stack === "v4"\) !== Boolean\(v4\)/);
+  assert.match(source, /const MAX_RULE_SOURCES = 16/);
+  assert.match(source, /sourceEntries\.some\(\(entry\) => !validSourceEntry\(entry, stack\)\)/);
+  assert.match(source, /sourceEntries\.length > MAX_RULE_SOURCES/);
+  assert.match(source, /if \(sourceInvalid \|\| sourcesTooMany\)/);
+  assert.match(source, /firewall\.source_invalid/);
+  assert.match(source, /multiline/);
+});

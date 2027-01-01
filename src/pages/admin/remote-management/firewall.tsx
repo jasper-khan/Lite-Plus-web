@@ -186,6 +186,8 @@ const EMPTY_FORM: RuleForm = {
   enabled: true,
 };
 
+const MAX_RULE_SOURCES = 16;
+
 async function readPayload(response: Response) {
   return response.json().catch(() => ({}));
 }
@@ -198,10 +200,35 @@ function persistableRules(rules: FirewallRule[] | undefined) {
   return (rules || []).filter((rule) => !isKeepRule(rule));
 }
 
-function firewallSourceKey(source?: string) {
-  const raw = String(source || "").trim().toLowerCase();
+function splitSourceEntries(raw: string) {
+  return String(raw || "").split(/[\s,;]+/).map((item) => item.trim()).filter(Boolean);
+}
+
+function sourceEntryKey(entry: string) {
+  const raw = entry.trim().toLowerCase();
   if (!raw || raw === "*" || raw === "any" || raw === "0.0.0.0/0" || raw === "::/0") return "";
   return raw.replace(/\/32$/, "").replace(/\/128$/, "");
+}
+
+function firewallSourceKey(source?: string) {
+  const entries = splitSourceEntries(String(source || "")).map(sourceEntryKey);
+  if (!entries.length || entries.some((entry) => !entry)) return "";
+  return entries.join(",");
+}
+
+function validSourceEntry(entry: string, stack: "v4" | "v6") {
+  if (!entry) return false;
+  if (entry === "*" || entry.toLowerCase() === "any") return true;
+  const [addr, bitsRaw] = entry.split("/");
+  const v4 = addr.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  const v6 = !v4 && addr.includes(":");
+  if (!v4 && !v6) return false;
+  if ((stack === "v4") !== Boolean(v4)) return false;
+  if (v4 && v4.some((octet) => Number(octet) > 255)) return false;
+  if (bitsRaw === undefined) return true;
+  if (!/^\d{1,3}$/.test(bitsRaw)) return false;
+  const bits = Number(bitsRaw);
+  return v4 ? bits <= 32 : bits <= 128;
 }
 
 function firewallRuleKey(rule: Pick<FirewallRule, "protocol" | "port" | "source" | "stack">) {
@@ -1197,7 +1224,7 @@ function FirewallContent() {
                       </TableCell>
                       <TableCell>{rule.protocol.toUpperCase()}</TableCell>
                       <TableCell>{rule.port}</TableCell>
-                      <TableCell>{rule.source || t("firewall.any")}</TableCell>
+                      <TableCell style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>{rule.source || t("firewall.any")}</TableCell>
                       <TableCell>{rule.comment || "—"}</TableCell>
                       <TableCell>{rule.priority}</TableCell>
                       <TableCell className="text-center">
@@ -1493,6 +1520,9 @@ function RuleDialog({
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [saving, setSaving] = useState(false);
+  const sourceEntries = splitSourceEntries(form.source);
+  const sourceInvalid = sourceEntries.some((entry) => !validSourceEntry(entry, stack));
+  const sourcesTooMany = sourceEntries.length > MAX_RULE_SOURCES;
   useEffect(() => {
     if (!open) return;
     setPassword("");
@@ -1514,6 +1544,10 @@ function RuleDialog({
   const submit = async (usePasskey = false) => {
     if (!form.port.trim()) {
       toast.error(t("firewall.errors.port"));
+      return;
+    }
+    if (sourceInvalid || sourcesTooMany) {
+      toast.error(t("firewall.source_invalid"));
       return;
     }
     setSaving(true);
@@ -1569,8 +1603,12 @@ function RuleDialog({
           <MuiTextField
             size="small"
             fullWidth
+            multiline
+            minRows={1}
+            maxRows={4}
             label={t("firewall.source")}
-            helperText={t("firewall.source_placeholder")}
+            helperText={sourceInvalid || sourcesTooMany ? t("firewall.source_invalid") : t("firewall.source_placeholder")}
+            error={sourceInvalid || sourcesTooMany}
             value={form.source}
             onChange={(event) => setForm({ ...form, source: event.target.value })}
           />
