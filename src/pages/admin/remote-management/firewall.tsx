@@ -83,13 +83,21 @@ import { useAdminTabParam } from "@/hooks/useAdminTabParam";
 import { NODE_OFFLINE, NODE_ONLINE } from "@/theme/brand";
 import { servicePorts, type ServicePort } from "./firewall/protection/model";
 import { prefetchProtectionView } from "./firewall/protection/prefetch";
+import { prefetchReverseProxyView } from "./firewall/reverse-proxy/api";
 
 const loadServiceProtection = () => import("./firewall/protection");
 const ServiceProtectionSection = lazy(loadServiceProtection);
+const loadReverseProxy = () => import("./firewall/reverse-proxy");
+const ReverseProxySection = lazy(loadReverseProxy);
 
 function warmServiceProtection(uuid?: string) {
   void loadServiceProtection().catch(() => {});
   if (uuid) void prefetchProtectionView(uuid).catch(() => {});
+}
+
+function warmReverseProxy(uuid?: string) {
+  void loadReverseProxy().catch(() => {});
+  if (uuid) void prefetchReverseProxyView(uuid).catch(() => {});
 }
 
 type FirewallProtocol = "tcp" | "udp" | "both";
@@ -175,7 +183,7 @@ type RuleForm = {
 };
 
 const GRANT_SCOPE = "firewall";
-const FIREWALL_TABS = ["rules", "protection"] as const;
+const FIREWALL_TABS = ["rules", "protection", "reverse-proxy"] as const;
 const EMPTY_FORM: RuleForm = {
   action: "allow",
   protocol: "tcp",
@@ -360,6 +368,7 @@ function FirewallContent() {
   const [protectionTarget, setProtectionTarget] = useState<{ uuid: string; service: ServicePort } | null>(null);
   const clearProtectionTarget = useCallback(() => setProtectionTarget(null), []);
   useEffect(() => { if (uuid) warmServiceProtection(uuid); }, [uuid]);
+  useEffect(() => { if (uuid) warmReverseProxy(uuid); }, [uuid]);
   const [denyConfirm, setDenyConfirm] = useState(false);
   const [sshPortConfirm, setSshPortConfirm] = useState<string | null>(null);
   const [sshPortFieldKey, setSshPortFieldKey] = useState(0);
@@ -1078,9 +1087,10 @@ function FirewallContent() {
             </Callout.Root>
           ) : null}
           <AdminSheetTabs>
-            <Tabs value={tab} onChange={(_, next: "rules" | "protection") => next && setTab(next)}>
+            <Tabs value={tab} onChange={(_, next: "rules" | "protection" | "reverse-proxy") => next && setTab(next)}>
               <Tab value="rules" label={<AdminTabLabel>{t("firewall.rules")}</AdminTabLabel>} />
               <Tab value="protection" onMouseEnter={() => warmServiceProtection(uuid)} onFocus={() => warmServiceProtection(uuid)} label={<AdminTabLabel>{t("firewall.protection.tab")}</AdminTabLabel>} />
+              <Tab value="reverse-proxy" onMouseEnter={() => warmReverseProxy(uuid)} onFocus={() => warmReverseProxy(uuid)} label={<AdminTabLabel>{t("firewall.reverse_proxy.tab")}</AdminTabLabel>} />
             </Tabs>
           </AdminSheetTabs>
           {uuid ? (
@@ -1100,6 +1110,24 @@ function FirewallContent() {
               sshPort={sshPort}
               target={protectionTarget?.uuid === uuid ? protectionTarget.service : null}
               onTargetHandled={clearProtectionTarget}
+            />
+            </Suspense>
+            </Box>
+          ) : null}
+          {uuid ? (
+            <Box hidden={tab !== "reverse-proxy"} aria-hidden={tab !== "reverse-proxy"} sx={{ minWidth: 0 }}>
+            <Suspense fallback={tab === "reverse-proxy" ? <SettingsPageSkeleton inline /> : null}>
+            <ReverseProxySection
+              key={uuid}
+              uuid={uuid}
+              active={tab === "reverse-proxy"}
+              readOnly={readOnly}
+              busy={busy}
+              setBusy={setBusy}
+              pageID={pageIDRef.current}
+              rememberGrant={rememberGrant}
+              queueAuth={queueProtection}
+              onOpenProtection={() => setTab("protection")}
             />
             </Suspense>
             </Box>
