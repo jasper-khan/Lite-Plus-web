@@ -29,6 +29,7 @@ export default function GeneralSettings() {
   const [geoip_testResult, setGeoipTestResult] = React.useState<string | null>(
     null
   );
+  const [geoipTestIp, setGeoipTestIp] = React.useState("");
 
   if (loading) {
     return <SettingsPageSkeleton />;
@@ -155,17 +156,17 @@ export default function GeneralSettings() {
         description={t("settings.geoip.test_description")}
       >
         <Flex className="w-full gap-2" direction="column">
-          <TextField.Root placeholder="1.1.1.1 or 2606:4700:4700::1111"></TextField.Root>
+          <TextField.Root
+            placeholder="1.1.1.1 or 2606:4700:4700::1111"
+            value={geoipTestIp}
+            onChange={(event) => setGeoipTestIp(event.target.value)}
+          />
           <div>
             <Button
               variant="solid"
               onClick={async () => {
-                const ip = (
-                  document.querySelector(
-                    "input[placeholder]"
-                  ) as HTMLInputElement
-                ).value;
-                const result = await fetch(`/api/admin/test/geoip?ip=${ip}`);
+                const ip = geoipTestIp.trim();
+                const result = await fetch(`/api/admin/test/geoip?ip=${encodeURIComponent(ip)}`);
                 const data = await result.json();
                 setGeoipTestResult(
                   JSON.stringify(data.data, null, 2) || t("common.no_results")
