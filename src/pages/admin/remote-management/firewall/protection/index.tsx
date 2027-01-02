@@ -137,7 +137,11 @@ export default function ServiceProtectionSection({ uuid, active, readOnly, busy,
   const saveConfig = (config: ProtectionConfig, done?: () => void) => {
     void runGranted(async (grant) => {
       const data = await saveProtectionConfig(uuid, grant, pageID, { ...config, enabled: Boolean(config.enabled), runtime_enabled: Boolean(cap?.runtime_enabled || cap?.runtime_ready) });
-      toast.success(t(data.delivery_status === "applied" ? "firewall.protection.saved" : "firewall.protection.saved_pending"));
+      if (data.delivery_status === "failed") {
+        toast.error(t("firewall.protection.saved_failed", { error: data.delivery_error || "" }));
+      } else {
+        toast.success(t(data.delivery_status === "applied" ? "firewall.protection.saved" : "firewall.protection.saved_pending"));
+      }
       return data;
     }, done);
   };

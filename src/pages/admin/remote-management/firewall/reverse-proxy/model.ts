@@ -137,12 +137,38 @@ export function siteRuntimeStatus(view: ReverseProxyView | null | undefined, sit
   return { id: site.id, domain: site.domain, status: "waiting_cert" };
 }
 
-export type ReverseProxyProtectionState = "off" | "pending_runtime" | "observe" | "active";
+export type ReverseProxyProtectionState =
+  | "off"
+  | "disabled"
+  | "pending_runtime"
+  | "failed"
+  | "missing"
+  | "observe"
+  | "active";
 
-export function siteProtectionState(view: ReverseProxyView | null | undefined, site: ReverseProxySite): ReverseProxyProtectionState {
+export function siteProtectionState(
+  view: ReverseProxyView | null | undefined,
+  site: ReverseProxySite,
+): ReverseProxyProtectionState {
   if (!site.protect) return "off";
-  if (!view?.protection?.runtime_enabled) return "pending_runtime";
-  if (site.deploy_mode === "proxy") return "observe";
+  if (!site.enabled || view?.config?.enabled === false) return "disabled";
+  const prot = view?.protection;
+  if (!prot) return "pending_runtime";
+  const pol = prot.policies?.[site.id];
+  if (pol && !pol.enabled) return "disabled";
+  if (prot.delivery_status === "failed" || prot.delivery_status === "unsupported") return "failed";
+  if (prot.enabled === false) return "disabled";
+  if (!prot.runtime_ready || !prot.runtime_enabled) return "pending_runtime";
+  if (
+    prot.delivery_status === "pending" ||
+    prot.delivery_status === "queued" ||
+    prot.delivery_status === "sent" ||
+    ((prot.revision ?? 0) > 0 && (prot.applied_revision ?? 0) < (prot.revision ?? 0))
+  ) {
+    return "pending_runtime";
+  }
+  if (!pol) return "missing";
+  if (site.deploy_mode === "proxy" || pol.mode === "observe") return "observe";
   return "active";
 }
 

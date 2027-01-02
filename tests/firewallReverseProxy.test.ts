@@ -101,25 +101,61 @@ test("reverse proxy refresh forces a network read and edits keep the node switch
   // 08: save feedback distinguishes failed / unsupported delivery.
   assert.match(rpSection, /saved_failed/);
   assert.match(rpSection, /saved_unsupported/);
+  // Round-4: polling only considers live sites, and protection reports failed delivery.
+  assert.match(rpSection, /config\.sites\.some\(/);
+  assert.match(protectionSection, /firewall\.protection\.saved_failed/);
   // 06: both tabs refetch when they become visible.
   assert.match(rpSection, /activatedRef/);
   assert.match(protectionSection, /activatedRef/);
 });
 
-test("site protection state distinguishes off, pending runtime, observe and active", () => {
+test("site protection state distinguishes off, disabled, failed, missing, pending runtime, observe and active", () => {
   const site = (over: Record<string, unknown>) => ({
     id: "s1", enabled: true, domain: "app.example.com", upstream: "127.0.0.1:80",
-    listen_port: 443, redirect_http: true, deploy_mode: "direct", cert_mode: "reuse", protect: true, ...over,
+    listen_port: 443, redirect_http: true, deploy_mode: "direct" as const, cert_mode: "reuse" as const, protect: true, ...over,
   });
-  const view = (protection?: { runtime_enabled?: boolean }) => ({
+  const view = (
+    protection?: {
+      enabled?: boolean;
+      runtime_ready?: boolean;
+      runtime_enabled?: boolean;
+      delivery_status?: string;
+      delivery_error?: string;
+      revision?: number;
+      applied_revision?: number;
+      policies?: Record<string, { enabled: boolean; mode: "observe" | "enforce" }>;
+    },
+    configEnabled = true,
+  ) => ({
     uuid: "u", name: "n",
-    config: { revision: 1, enabled: true, engine: "caddy", sites: [] },
+    config: { revision: 1, enabled: configEnabled, engine: "caddy" as const, sites: [] },
     protection,
   });
-  assert.equal(siteProtectionState(view({ runtime_enabled: true }), site({})), "active");
-  assert.equal(siteProtectionState(view({ runtime_enabled: true }), site({ deploy_mode: "proxy" })), "observe");
-  assert.equal(siteProtectionState(view({ runtime_enabled: false }), site({})), "pending_runtime");
+  const ready = {
+    enabled: true,
+    runtime_ready: true,
+    runtime_enabled: true,
+    delivery_status: "applied",
+    revision: 2,
+    applied_revision: 2,
+    policies: { s1: { enabled: true, mode: "enforce" as const } },
+  };
+  assert.equal(siteProtectionState(view(ready), site({})), "active");
+  assert.equal(siteProtectionState(view(ready), site({ deploy_mode: "proxy" })), "observe");
+  assert.equal(siteProtectionState(view({ ...ready, policies: { s1: { enabled: true, mode: "observe" } } }), site({})), "observe");
+  assert.equal(siteProtectionState(view({ ...ready, policies: {} }), site({})), "missing");
+  assert.equal(siteProtectionState(view({ ...ready, policies: undefined }), site({})), "missing");
+  assert.equal(siteProtectionState(view({ ...ready, policies: { s1: { enabled: false, mode: "enforce" } } }), site({})), "disabled");
+  assert.equal(siteProtectionState(view({ ...ready, enabled: false }), site({})), "disabled");
+  assert.equal(siteProtectionState(view(ready, false), site({})), "disabled");
+  assert.equal(siteProtectionState(view(ready), site({ enabled: false })), "disabled");
+  assert.equal(siteProtectionState(view({ ...ready, delivery_status: "failed", delivery_error: "boom" }), site({})), "failed");
+  assert.equal(siteProtectionState(view({ ...ready, delivery_status: "unsupported" }), site({})), "failed");
+  assert.equal(siteProtectionState(view({ ...ready, runtime_ready: false }), site({})), "pending_runtime");
+  assert.equal(siteProtectionState(view({ ...ready, runtime_enabled: false }), site({})), "pending_runtime");
+  assert.equal(siteProtectionState(view({ ...ready, delivery_status: "sent" }), site({})), "pending_runtime");
+  assert.equal(siteProtectionState(view({ ...ready, applied_revision: 1 }), site({})), "pending_runtime");
   assert.equal(siteProtectionState(view(), site({})), "pending_runtime");
-  assert.equal(siteProtectionState(view({ runtime_enabled: true }), site({ protect: false })), "off");
+  assert.equal(siteProtectionState(view(ready), site({ protect: false })), "off");
   assert.equal(siteProtectionState(null, site({})), "pending_runtime");
 });

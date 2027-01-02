@@ -117,7 +117,16 @@ export type ReverseProxyView = {
   root_certs?: RootCertOption[];
   node_certs?: NodeCertOption[];
   protection_groups?: ProtectionGroupOption[];
-  protection?: { enabled?: boolean; runtime_enabled?: boolean; delivery_status?: string };
+  protection?: {
+    enabled?: boolean;
+    runtime_ready?: boolean;
+    runtime_enabled?: boolean;
+    delivery_status?: string;
+    delivery_error?: string;
+    revision?: number;
+    applied_revision?: number;
+    policies?: Record<string, { enabled: boolean; mode: "observe" | "enforce" }>;
+  };
   install_result?: ReverseProxyInstallResult;
   install_pending?: boolean;
   next_grant?: string;

@@ -142,10 +142,11 @@ export default function ReverseProxySection({
     activatedRef.current = active;
   }, [active, load]);
 
+  const config = useMemo(() => normalizeReverseProxyConfig(view?.config), [view?.config]);
   const hasWaiting = Boolean(
     view?.delivery_status === "sent" ||
     view?.delivery_status === "queued" ||
-    view?.site_statuses?.some((s) => s.status === "waiting_cert"),
+    config.sites.some((s) => siteRuntimeStatus(view, s).status === "waiting_cert"),
   );
   useEffect(() => {
     if (!active || !hasWaiting) return;
@@ -160,7 +161,6 @@ export default function ReverseProxySection({
     };
   }, [active, hasWaiting, busy, load]);
 
-  const config = useMemo(() => normalizeReverseProxyConfig(view?.config), [view?.config]);
   const selectedEngine: ReverseProxyEngine = config.engine || engineChoice;
   const agentOld = view?.unavailable === "agent_old";
   const linux = Boolean(view?.linux);
@@ -222,6 +222,8 @@ export default function ReverseProxySection({
         toast.error(text("saved_failed", { error: data.delivery_error || "" }));
       } else if (status === "unsupported") {
         toast.error(text("saved_unsupported"));
+      } else if (data.protection?.delivery_status === "failed") {
+        toast.error(text("saved_failed", { error: data.protection.delivery_error || "" }));
       } else {
         toast.success(text(status === "applied" ? "saved" : "saved_pending"));
       }
@@ -283,6 +285,9 @@ export default function ReverseProxySection({
     return text(
       state === "off" ? "unprotected" :
       state === "active" ? "protected" :
+      state === "disabled" ? "protected_disabled" :
+      state === "failed" ? "protected_failed" :
+      state === "missing" ? "protected_missing" :
       state === "observe" ? "protected_observe" : "protected_pending_runtime",
     );
   };
@@ -295,12 +300,18 @@ export default function ReverseProxySection({
     if (state === "active") {
       return <MuiButton size="small" onClick={onOpenProtection}>{text("protected")}</MuiButton>;
     }
+    const color =
+      state === "failed" ? "error" :
+      state === "pending_runtime" || state === "missing" ? "warning" : "default";
+    const title =
+      state === "failed" ? view?.protection?.delivery_error || undefined :
+      state === "observe" ? text("proxy_observe_hint") : undefined;
     return (
       <Chip
         size="small"
-        color={state === "observe" ? "default" : "warning"}
+        color={color}
         label={protectionLabel(site)}
-        title={state === "observe" ? text("proxy_observe_hint") : undefined}
+        title={title}
         onClick={onOpenProtection}
       />
     );
