@@ -29,6 +29,8 @@ for (const [index, handler] of protocolHandlers.entries()) {
         setForm: (value: Record<string, string>) => { patch = value; },
         defaultInboundFlow: () => "",
         securitiesFor: () => ["none", "tls", "reality"],
+        inboundShowsUDPFragment: () => false,
+        outboundUsesUTLS: () => false,
       });
       assert.equal(patch.protocol, protocol);
       assert.equal(patch.core, expected, `${core} -> ${protocol}`);
